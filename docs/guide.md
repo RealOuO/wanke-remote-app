@@ -11,7 +11,7 @@
 
 | 项目 | 要求 |
 |---|---|
-| 树莓派 | Pi 3 / Pi 4（推荐），Raspberry Pi OS，已联网（网线或 WiFi 均可） |
+| 树莓派 | Pi 3 / Pi 4（推荐）、Pi Zero 2 W、Pi Zero W（初代，需 32 位 Legacy 系统，未实机验证），Raspberry Pi OS，已联网（网线或 WiFi 均可） |
 | 账号 | 任意用户名，能用 `sudo` 即可；不要求叫 `pi` |
 | 天线 | 一根约 8.6cm 的导线（868MHz 1/4 波长）或 868MHz 天线，接在 GPIO4（物理引脚 7，从 SD 卡对侧数第 4 个） |
 | 终端 | 手机 / 电脑和树莓派在同一局域网（或手机开热点给树莓派） |
@@ -236,6 +236,11 @@ sudo apt purge wanke-remote      # 连开关库、服务用户、sudoers 一起�
 **Q：Pi 5 能用吗？**
 
 未验证。`sendiq` 依赖树莓派 GPIO 外设，Pi 5 的外设地址和 DMA 与 Pi 3/4 不同，`rpitx` 在 Pi 5 上的兼容性不稳定，建议用 Pi 3 / Pi 4。
+
+**Q：Pi Zero W / Pi Zero 2 W 能用吗？**
+
+- **Pi Zero 2 W**：四核 Cortex-A53（可运行 armhf），与 Pi 3 / Pi 4 使用同一套 armhf 安装包和系统要求，推荐。
+- **Pi Zero W（初代）**：BCM2835 / ARMv6 单核，理论兼容但**未实机验证**。内置的 `sendiq` 按 ARMv6 指令集编译，安装包内也含 Python 3.7–3.15 字节码；必须使用 **32 位 Legacy 系统**（Raspbian Buster 或 Bullseye，对应 Python 3.7 / 3.9），不支持 Bookworm / Trixie；没有网口，只能 WiFi；准备一次试发会比 Pi 3 / Pi 4 慢，但仍可用。
 
 **Q：可以同时开多个网页/手机控制吗？**
 

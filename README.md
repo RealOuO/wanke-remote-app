@@ -48,11 +48,13 @@
 
 | 必需 | 说明 |
 |---|---|
-| 树莓派 | Pi 3 / Pi 4（Pi 5 未验证），Raspberry Pi OS，已联网（任意用户名均可） |
+| 树莓派 | Pi 3 / Pi 4（推荐）、Pi Zero 2 W、Pi Zero W（初代，32 位 Legacy 系统）；Pi 5 未验证；Raspberry Pi OS，已联网（任意用户名均可） |
 | 868MHz 天线 | 接在 GPIO4（物理引脚 7）；可用约 8.6cm 的 1/4 波长导线，或 868MHz 天线 |
 | 手机 / 电脑 | 与树莓派同一局域网 / WiFi |
 | 系统 | Raspberry Pi OS（buster / bullseye / bookworm / trixie）或 Debian / Ubuntu 系的 32 位 ARM 根文件系统；64 位 Raspberry Pi OS 默认兼容 armhf |
 
+> **Pi Zero W（初代）说明**：BCM2835 / ARMv6 单核，理论兼容——内置 `sendiq` 按 ARMv6 指令集编译，包内也含 Python 3.7–3.15 字节码；但**必须使用 32 位 Legacy 系统**（Raspbian Buster / Bullseye），不支持 Bookworm / Trixie；目前未实机验证，单次试发准备也会比 Pi 3 / Pi 4 慢。新购建议优先 **Pi Zero 2 W**（四核，兼容现有 armhf 包）。Pi Zero 系列没有网口，仅支持 WiFi。
+>
 > **RTL-SDR 不必要**：安装包已内置发射所需数据，日常使用不需要额外录制工具。
 
 ## 🚀 安装（推荐：下载 `.deb`）
