@@ -50,7 +50,7 @@ sudo apt install ./wanke-remote_2.1.0-1_armhf.deb
 
 ### 本版要点
 
-- **一个包搞定**：内置发射器 `sendiq` 与运行所需数据，**不需要 RTL-SDR、不需要单独装 rpitx**，也不需要先录制遥控信号。
+- **一个包搞定**：发射程序已内置在包里，**无需另行安装 rpitx**，也不需要 RTL-SDR 或先录制遥控信号。
 - **任意用户名可用**：程序在 `/opt/wanke-remote`，开关库在 `/var/lib/wanke-remote/switches.json`，专用系统用户 `wanke` 运行服务，不依赖 `pi` 用户或 `/home/pi` 目录。
 - **兼容面广**：内置 Python 3.7 / 3.8 / 3.9 / 3.10 / 3.11 / 3.12 / 3.13 / 3.14 / 3.15 运行组件；支持 Raspberry Pi OS（buster / bullseye / bookworm / trixie）及 64 位 Raspberry Pi OS（armhf 兼容）。
 - **依赖自动安装**：`apt` 会自动装好 `python3-flask`、`python3-numpy`。
