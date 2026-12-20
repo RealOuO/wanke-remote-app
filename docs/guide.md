@@ -45,12 +45,23 @@ sudo apt update
 sudo apt install ./wanke-remote_2.1.0-1_armhf.deb
 ```
 
-安装过程会自动补齐依赖（`python3-flask`、`python3-numpy` 等），并：
+安装过程会自动补齐依赖，并：
 
 - 把程序放到 `/opt/wanke-remote/`；
 - 创建系统用户 `wanke` 与数据目录 `/var/lib/wanke-remote/`；
 - 写入配置文件 `/etc/wanke-remote.conf`（端口等参数可改，见 §5.1）；
 - 注册并启动服务 `wanke-remote.service`（开机自启，默认端口 `8080`）。
+
+安装包依赖（`apt install` 会自动安装，需已联网并执行 `sudo apt update`）：
+
+| 依赖 | 用途 |
+|---|---|
+| `python3`（≥ 3.7） | 运行环境 |
+| `python3-flask` | 网页服务 |
+| `python3-numpy` | 发射数据计算 |
+| `sudo` | 以受限权限运行内置发射组件 |
+| `adduser` | 安装时创建服务用户 |
+| `libc6`、`libstdc++6`、`libgcc-s1`（或 `libgcc1`） | 内置发射程序的运行库 |
 
 ### 2.3 验证
 

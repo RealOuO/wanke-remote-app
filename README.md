@@ -66,7 +66,7 @@ sudo apt install ./wanke-remote_2.1.0-1_armhf.deb
 
 安装包会自动：
 
-1. 检查 / 安装依赖 `python3-flask`、`python3-numpy`
+1. 检查 / 安装依赖：`python3 (>= 3.7)`、`python3-flask`、`python3-numpy`、`sudo`、`adduser`、`libc6`、`libstdc++6`、`libgcc-s1`（或 `libgcc1`），均由 `apt` 自动补齐
 2. 把程序装到 `/opt/wanke-remote/`，用户数据放到 `/var/lib/wanke-remote/switches.json`
 3. 创建专用系统用户 `wanke`，并只授予它运行 `/opt/wanke-remote/bin/sendiq` 的免密 sudo
 4. 注册并启动开机自启服务 `wanke-remote.service`（默认监听 `0.0.0.0:8080`）
