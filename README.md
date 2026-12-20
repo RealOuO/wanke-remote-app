@@ -1,0 +1,139 @@
+# 万科里享家 · 无线开关发射台
+
+> 把家里一只只 868MHz 无线开关，收进一个网页控制台。
+> 一块树莓派 + 一根天线，一个 `.deb` 装完即用：**无需 RTL-SDR、无需录制、无需单独安装 rpitx**，按实体开关配置好即可发射。
+
+这是为「万科里享家」这类 868MHz 固定码无线开关做的自托管网页控制台：
+原本要在墙上按的每一只开关，现在都可以在手机 / 平板 / 电脑的网页上一键触发。
+安装包已包含运行所需的发射组件与数据，按实体开关上的拨码在网页中配置即可使用。
+
+<p align="center">
+  <img src="docs/images/screenshot-desktop.png" alt="桌面端首页" width="720">
+</p>
+
+> **本仓库只包含使用文档和发布在 [Releases](https://github.com/RealOuO/wanke-remote-app/releases) 里的安装包，不包含源代码与协议 / 编码实现细节。**
+
+## ✨ 功能特性
+
+- **全屋开关一个入口**：首页按面板展示所有开关，点按键即发射；单键 / 双键面板都支持。
+- **按拨码配置**：对照实体开关在网页上拨码并保存，之后一键发射。
+- **无需额外工具**：安装包内置运行所需的发射组件与数据，日常使用不依赖 RTL-SDR 或外部录制文件。
+- **零学习成本**：内置「接入指南」页：装包 → 按拨码配置 → 试发保存。
+- **响应式多端界面**：桌面左侧固定侧边栏，手机 / 平板自动收成抽屉导航；整页固定视口，内容区滚动并隐藏滚动条。
+- **页面可回退**：每个页面有独立锚点（`#home` / `#add` / `#guide` / `#settings`），支持浏览器后退键与手机返回手势；保存或删除开关后自动回到进入前的页面。
+- **配置可迁移**：设置页支持导出 / 导入开关库，换一台树莓派直接带走。
+- **一份 `.deb` 全覆盖**：自带 `sendiq` 发射器与 Python 3.7–3.15 多版本运行组件，`apt install` 一条命令完成部署。
+
+## 📸 界面
+
+| 桌面端 | 移动端 |
+|---|---|
+| ![桌面首页](docs/images/screenshot-desktop.png) | ![移动首页](docs/images/screenshot-mobile.png) |
+
+> 文档截图中的拨码、发射配置与运行参数等细节已做打码处理。
+
+侧边栏包含四个入口：
+
+| 入口 | 作用 |
+|---|---|
+| **开关** | 日常使用：点了就发射，覆盖所有已保存的面板按键 |
+| **添加开关** | 对照实体开关配置新开关：选单/双键 → 拨码 → 试发 → 命名保存 |
+| **接入指南** | 硬件准备、安装命令与添加步骤 |
+| **设置** | 运行状态、配置导出/导入、最近发射记录 |
+
+每个页面的区域、按钮、提示与交互细节见 **[页面功能介绍](docs/pages.md)**。
+
+## 🧰 硬件与系统要求
+
+| 必需 | 说明 |
+|---|---|
+| 树莓派 | Pi 3 / Pi 4（Pi 5 未验证），Raspberry Pi OS，已联网（任意用户名均可） |
+| 868MHz 天线 | 接在 GPIO4（物理引脚 7）；可用约 8.6cm 的 1/4 波长导线，或 868MHz 天线 |
+| 手机 / 电脑 | 与树莓派同一局域网 / WiFi |
+| 系统 | Raspberry Pi OS（buster / bullseye / bookworm / trixie）或 Debian / Ubuntu 系的 32 位 ARM 根文件系统；64 位 Raspberry Pi OS 默认兼容 armhf |
+
+> **RTL-SDR 不必要**：安装包已内置发射所需数据，日常使用不需要额外录制工具。
+
+## 🚀 安装（推荐：下载 `.deb`）
+
+到 [Releases](https://github.com/RealOuO/wanke-remote-app/releases) 页面下载最新版的
+`wanke-remote_<版本>_armhf.deb`（可同时下载 `SHA256SUMS` 校验），在树莓派上执行：
+
+```bash
+sudo apt update
+sudo apt install ./wanke-remote_2.1.0-1_armhf.deb
+```
+
+安装包会自动：
+
+1. 检查 / 安装依赖 `python3-flask`、`python3-numpy`
+2. 把程序装到 `/opt/wanke-remote/`，用户数据放到 `/var/lib/wanke-remote/switches.json`
+3. 创建专用系统用户 `wanke`，并只授予它运行 `/opt/wanke-remote/bin/sendiq` 的免密 sudo
+4. 注册并启动开机自启服务 `wanke-remote.service`（默认监听 `0.0.0.0:8080`）
+5. 写入配置文件 `/etc/wanke-remote.conf`（端口等参数可改，见 [使用说明 · 修改端口](docs/guide.md#51-修改端口或其他参数)）
+
+安装完成后，在浏览器打开：
+
+```
+http://<树莓派IP>:8080/
+```
+
+> 首次安装会自带 10 组样例面板（作者家中的配置，含「洗手台灯」），可在网页里改名、删除或清空。
+> 升级 / 重装**不会覆盖**已有的开关库。
+
+## 🎛 三步添加你的开关
+
+1. 看实体开关上的拨码器，从左到右记下每一位是 0 还是 1。
+2. 打开「添加开关」：选**单键 / 双键**，按页面位号把拨码拨成与实体开关一致（高级字段保持默认即可）。
+3. 点「🚀 发射」试发，灯状态切换即成功；填名称保存，之后在「开关」页一键控制。
+
+> 这类开关是**翻转逻辑**：同一次操作每执行一次，灯的状态切换一次。
+> 详细步骤、运维命令和常见问题见 **[使用说明](docs/guide.md)**；页面说明见 **[页面功能介绍](docs/pages.md)**。
+
+## 📦 安装包内容与系统路径
+
+| 路径 | 说明 |
+|---|---|
+| `/opt/wanke-remote/` | 程序文件（网页与内置运行数据、`bin/sendiq`、按 Python 版本预编译的运行组件） |
+| `/var/lib/wanke-remote/switches.json` | 开关库（`wanke:wanke`，权限 `0640`） |
+| `/run/wanke-remote/` | 运行期临时目录 |
+| `/usr/bin/wanke-txapp` | 启动器，按系统 `python3` 版本选择运行组件 |
+| `wanke-remote.service` | systemd 服务，以 `wanke` 用户运行 |
+| `/etc/wanke-remote.conf` | 运行配置文件（端口 `PORT` 等，conffile，升级保留修改） |
+| `/etc/sudoers.d/wanke-remote` | 仅允许 `wanke` 免密执行 `/opt/wanke-remote/bin/sendiq` |
+
+包内所有路径都是标准系统目录，**没有任何 `/home/<用户名>` 之类写死的路径**，不同用户名的树莓派都能直接安装使用。
+
+## 🔧 常用运维
+
+```bash
+systemctl status wanke-remote --no-pager     # 查看服务状态
+sudo systemctl restart wanke-remote          # 重启服务（修改配置 / 端口后）
+journalctl -u wanke-remote -n 50 --no-pager  # 查看日志
+sudo apt remove wanke-remote                 # 卸载（保留开关库）
+sudo apt purge wanke-remote                  # 彻底卸载（同时删除开关库和 wanke 用户）
+```
+
+- **改端口**：编辑 `/etc/wanke-remote.conf`，取消注释并写入 `PORT=8090`（默认 `8080`），
+  然后 `sudo systemctl restart wanke-remote`，网页地址变为 `http://<树莓派IP>:8090/`。
+  其它运行参数已按实测结果预置，非必要请勿修改；具体见 [使用说明 · 高级配置](docs/guide.md#5-高级配置)。
+- **备份 / 迁移**：在网页「设置」页导出 JSON，换机后在「设置」页导入即可；数据也保存在 `/var/lib/wanke-remote/switches.json`。
+
+## ⚠️ 安全与合规提示
+
+- 天线接在 GPIO4（物理引脚 7），导线末端请做好绝缘，不要碰到金属外壳、地或其它引脚；想更稳妥可串一个 100–330Ω 电阻。
+- 发射时让天线远离灯的接收模块和 RTL-SDR，留出几十厘米以上距离；不要长时间连续发射（单次约 6 秒已足够）。
+- 868MHz 属于当地无线电法规管理的频段，请仅在合法范围内使用本工具。
+- 页面提示尚未验证的拨码组合或「记忆码」等扩展功能暂未支持时，请保持默认设置，不要依赖未验证功能。
+
+## 📄 文档
+
+- [页面功能介绍](docs/pages.md)（每个页面的区域、按钮与交互说明）
+- [使用说明 · 从安装到日常使用](docs/guide.md)
+- [更新日志](docs/CHANGELOG.md)（最新版本的更新说明见 [docs/release-notes.md](docs/release-notes.md)）
+
+## 💬 技术支持与反馈
+
+- 安装、使用中遇到问题，请在本仓库的 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 留言，并附上：树莓派型号与系统版本（`uname -m && cat /etc/os-release | head -2`）、`systemctl status wanke-remote --no-pager` 的输出、以及网页上操作的现象。
+- 本仓库仅用于发布文档与安装包；源代码与实现细节不公开，请勿通过 Issues 索要源码或协议细节。
+- 安装包内置的 `sendiq` 二进制来自开源项目 [rpitx](https://github.com/F5OEO/rpitx)（GPLv3），许可证原文会随包安装到 `/usr/share/doc/wanke-remote/LICENCE.rpitx`。
