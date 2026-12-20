@@ -33,8 +33,8 @@
 可直接在树莓派上 `wget`（把版本号换成实际版本）：
 
 ```bash
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.1.0/wanke-remote_2.1.0-1_armhf.deb
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.1.0/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.2.0/wanke-remote_2.2.0-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.2.0/SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
@@ -42,7 +42,7 @@ sha256sum -c SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.1.0-1_armhf.deb
+sudo apt install ./wanke-remote_2.2.0-1_armhf.deb
 ```
 
 安装过程会自动补齐依赖，并：
@@ -104,8 +104,8 @@ http://<树莓派IP>:8080/
 
 ### 3.3 「设置」
 
-- **运行状态**：服务在线状态、版本号与监听端口等基础运行信息；
-- **配置备份**：导出开关库为 JSON / 导入 JSON（相同配置覆盖，适合换机迁移）；
+- **运行状态**：服务在线状态、版本号与监听端口；
+- **配置备份**：导出开关库为 JSON / 导入 JSON（相同配置覆盖，适合换机迁移；导出文件不含内部编码）；
 - **最近发射**：本浏览器最近 12 次发射记录（仅保存在当前浏览器本地，可在设置页清空）。
 
 ---
@@ -115,7 +115,7 @@ http://<树莓派IP>:8080/
 - 实体开关上的拨码器从左到右读取：拨到 ON 记 `1`，否则记 `0`，按页面位序逐位填入即可。
 - 单键面板只有一个按键；双键面板有两个按键，分别对应两个按键的配置字段，按实体面板选择面板类型。
 - 同一套住宅里的面板通常共用相同的系统地址（高级字段，页面默认已填好）；需要时按同屋其它正常面板保持一致。
-- 拨码各位的具体含义与发射编码属于实现细节，不在公开文档中展开；按页面位号逐位照抄实体拨码即可。
+- 拨码各位的具体含义与编码细节属于实现细节，不在公开文档中展开；按页面位号逐位照抄实体拨码即可。
 
 ---
 
@@ -213,10 +213,6 @@ journalctl -u wanke-remote -n 30 --no-pager
 
 **当前版本尚未支持一键全关等扩展功能。** 页面遇到尚未验证的配置时会给出提示，并按默认配置处理。
 请保持默认设置，不要依赖这类未验证功能。
-
-**Q：设置页里显示的「内置模板 · 无需SDR」是什么？**
-
-表示当前使用安装包内置的发射数据，不依赖任何外部文件。
 
 **Q：升级会丢配置吗？**
 
