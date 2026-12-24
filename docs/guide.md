@@ -22,16 +22,32 @@
 
 ## 2. 安装
 
-### 2.1 下载安装包
+### 2.1 确认系统架构（Pi 3 / Pi 4 怎么选包）
 
-在电脑或树莓派上打开
-[Releases 页面](https://github.com/RealOuO/wanke-remote-app/releases)，先确认树莓派的系统架构：
+安装包不按树莓派型号区分，而是按树莓派上运行的**系统架构**区分。登录树莓派后执行：
 
 ```bash
 dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
 ```
 
-下载最新的对应安装包：
+- 输出 **`armhf`**（32 位系统）→ 选 `wanke-remote_<版本>_armhf.deb`
+- 输出 **`arm64`**（64 位系统）→ 选 `wanke-remote_<版本>_arm64.deb`
+
+常见情况对照（同一型号刷了不同系统，一律以命令实际输出为准）：
+
+| 树莓派型号 | 常见系统 | `dpkg --print-architecture` | 应选的包 |
+|---|---|---|---|
+| Pi 3 / Pi 3 B+ | 32 位 Raspberry Pi OS（Bullseye / Bookworm 32-bit） | `armhf` | `_armhf.deb` |
+| Pi 3 / Pi 3 B+ | 64 位 Raspberry Pi OS | `arm64` | `_arm64.deb` |
+| Pi 4 / Pi 400 / CM4 | 64 位 Raspberry Pi OS（Bookworm 默认） | `arm64` | `_arm64.deb` |
+| Pi 4 / Pi 400 / CM4 | 32 位 Raspberry Pi OS（Bullseye 默认） | `armhf` | `_armhf.deb` |
+
+简记：**看系统位数，不看板子型号**。`uname -m` 可辅助判断（`aarch64` 通常为 64 位系统，`armv7l` / `armv6l` 为 32 位系统），但以 `dpkg --print-architecture` 为准。
+
+### 2.2 下载安装包
+
+在电脑或树莓派上打开
+[Releases 页面](https://github.com/RealOuO/wanke-remote-app/releases)，下载上一步确认的安装包：
 
 - **32 位系统（`armhf`）**：`wanke-remote_<版本>_armhf.deb`
 - **64 位系统（`arm64`）**：`wanke-remote_<版本>_arm64.deb`
@@ -51,9 +67,9 @@ wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/SHA256
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-### 2.2 安装
+### 2.3 安装
 
-按系统架构执行对应的一条命令（32 位 / 64 位二选一）：
+按系统架构执行对应的一条命令（32 位 / 64 位二选一，与 `dpkg --print-architecture` 的输出对应）：
 
 ```bash
 sudo apt update
@@ -79,7 +95,7 @@ sudo apt install ./wanke-remote_2.3.0-1_arm64.deb   # 64 位系统（arm64）
 | `adduser` | 安装时创建服务用户 |
 | `libc6`、`libstdc++6`、`libgcc-s1`（或 `libgcc1`） | 内置发射程序的运行库 |
 
-### 2.3 验证
+### 2.4 验证
 
 ```bash
 systemctl is-active wanke-remote          # 应输出 active
