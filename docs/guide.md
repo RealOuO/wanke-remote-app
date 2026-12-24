@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.0/wanke-remote_2.4.0-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.1/wanke-remote_2.4.1-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.0/wanke-remote_2.4.0-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.1/wanke-remote_2.4.1-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.0/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.1/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.4.0-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.4.0-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.4.1-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.1-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -305,7 +305,7 @@ sudo apt purge wanke-remote      # 连开关库、服务用户、sudoers 一起�
 
 **Q：可以同时开多个网页/手机控制吗？**
 
-可以。服务是线程化的，发射请求会排队执行（同一时刻只发一次，约 6 秒）。
+可以。服务是线程化的，发射请求会排队执行（同一时刻只发一次，约 3 秒）。
 
 ---
 
@@ -314,5 +314,5 @@ sudo apt purge wanke-remote      # 连开关库、服务用户、sudoers 一起�
 - 发射器输出走 GPIO4，功率很小，正常使用不会损坏灯具接收模块；但请避免天线直接接触任何电路板引脚。
 - 天线导线末端绝缘，避免碰到金属外壳、地线或其它 GPIO 引脚；更稳妥可在 GPIO4 与天线之间串 100–330Ω 电阻。
 - 不要把天线贴着或直接接到 RTL-SDR 输入口。
-- 一次发射约 6 秒，不要写脚本循环长时间连续发射。
+- 一次发射约 3 秒，不要写脚本循环长时间连续发射。
 - 868MHz 射频频段受当地法规管理，请仅在合法用途和功率范围内使用。

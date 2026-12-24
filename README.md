@@ -89,8 +89,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.4.0-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.4.0-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.4.1-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.1-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。
@@ -180,7 +180,7 @@ sudo apt purge wanke-remote                  # 彻底卸载（同时删除开关
 ## ⚠️ 安全与合规提示
 
 - 天线接在 GPIO4（物理引脚 7），导线末端请做好绝缘，不要碰到金属外壳、地或其它引脚；想更稳妥可串一个 100–330Ω 电阻。
-- 发射时让天线远离灯的接收模块和 RTL-SDR，留出几十厘米以上距离；不要长时间连续发射（单次约 6 秒已足够）。
+- 发射时让天线远离灯的接收模块和 RTL-SDR，留出几十厘米以上距离；不要长时间连续发射（单次约 3 秒已足够）。
 - 868MHz 属于当地无线电法规管理的频段，请仅在合法范围内使用本工具。
 - 页面提示某些配置或扩展功能尚未验证 / 暂未支持时，请保持默认设置，不要依赖未验证功能。
 - 快捷触发接口只允许家庭局域网与本机访问，访问令牌仅用于快捷调用，不要把端口映射到公网，也不要把带令牌的链接公开分享。
