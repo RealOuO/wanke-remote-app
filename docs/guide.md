@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.1/wanke-remote_2.4.1-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.2/wanke-remote_2.4.2-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.1/wanke-remote_2.4.1-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.2/wanke-remote_2.4.2-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.1/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.2/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.4.1-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.4.1-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.4.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.2-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：

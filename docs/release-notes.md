@@ -1,3 +1,43 @@
+## 万科里享家 无线开关发射台 v2.4.2
+
+本版放宽了双键面板第 2 个按键的试发限制：灯码为 0000 时只提示、不阻止发射。
+
+### 安装 / 升级
+
+先在树莓派上确认系统架构，再安装对应的包：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.4.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.2-1_arm64.deb   # 64 位系统（arm64）
+```
+
+已安装旧版的设备直接安装新包即可升级，已有开关库、配置与访问令牌保留。装好后在浏览器打开 `http://<树莓派IP>:8080/`。
+
+### 本版要点
+
+- 在「添加开关」里选择双键、且第 2 个按键的灯码为 0000 时，页面只显示黄色提示，按键不再置灰，仍可正常试发与保存；
+- 此前版本会将该按键显示为「请先补全按键配置」并禁止发射；但 0000 本身是有效灯码（如洗手台灯），也是单键面板第 2 段的默认占位值，不能单凭它判定未配置；
+- 其余功能、接口、命令行、PWA 与开关库均不变。
+
+### 注意事项
+
+- 网页仍是无登录的局域网控制台，请只在可信的家庭网络中开放端口，不要映射到公网；带令牌的快捷触发链接也请勿公开分享。
+- 天线接 **GPIO4（物理引脚 7）**，可用约 8.6cm 导线。
+- 部分尚未验证的配置与扩展功能暂未支持，页面会给出提示，请保持默认设置。
+
+### 文件
+
+- `wanke-remote_2.4.2-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.4.2-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+详细说明见仓库 [README](https://github.com/RealOuO/wanke-remote-app#readme) 与 [使用说明](https://github.com/RealOuO/wanke-remote-app/blob/main/docs/guide.md)。遇到问题请到 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 反馈。
+
+---
+
 ## 万科里享家 无线开关发射台 v2.4.1
 
 本版为体验优化：点按按键后的等待时间由约 6 秒缩短到约 3 秒，发射内容与原来完全一致。

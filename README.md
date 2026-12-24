@@ -89,8 +89,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.4.1-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.4.1-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.4.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.2-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。
