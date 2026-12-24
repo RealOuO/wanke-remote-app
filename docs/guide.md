@@ -25,24 +25,40 @@
 ### 2.1 下载安装包
 
 在电脑或树莓派上打开
-[Releases 页面](https://github.com/RealOuO/wanke-remote-app/releases)，下载最新的：
-
-- `wanke-remote_<版本>_armhf.deb`
-- `SHA256SUMS`（可选，用于校验文件完整）
-
-可直接在树莓派上 `wget`（把版本号换成实际版本）：
+[Releases 页面](https://github.com/RealOuO/wanke-remote-app/releases)，先确认树莓派的系统架构：
 
 ```bash
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.2.0/wanke-remote_2.2.0-1_armhf.deb
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.2.0/SHA256SUMS
-sha256sum -c SHA256SUMS
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+```
+
+下载最新的对应安装包：
+
+- **32 位系统（`armhf`）**：`wanke-remote_<版本>_armhf.deb`
+- **64 位系统（`arm64`）**：`wanke-remote_<版本>_arm64.deb`
+- `SHA256SUMS`（可选，用于校验文件完整）
+
+可直接在树莓派上 `wget`（把版本号换成实际版本，按 `dpkg --print-architecture` 的输出二选一）：
+
+```bash
+# 32 位系统（armhf）
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/wanke-remote_2.3.0-1_armhf.deb
+
+# 64 位系统（arm64）
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/wanke-remote_2.3.0-1_arm64.deb
+
+# 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
 ```
 
 ### 2.2 安装
 
+按系统架构执行对应的一条命令（32 位 / 64 位二选一）：
+
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.2.0-1_armhf.deb
+sudo apt install ./wanke-remote_2.3.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.3.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -230,8 +246,9 @@ sudo apt purge wanke-remote      # 连开关库、服务用户、sudoers 一起�
 
 **Q：支持 64 位系统 / 其它 Linux 吗？**
 
-安装包架构是 `armhf`（内置的 `sendiq` 为 32 位 ARM 二进制）。64 位 Raspberry Pi OS 默认启用了 armhf 兼容，可正常安装；
-在普通 x86 电脑或未启用 armhf 的纯 arm64 Debian 上无法安装（也没有 GPIO 可直接发射）。
+支持 64 位 Raspberry Pi OS。安装包按架构分两种：`_armhf.deb` 用于 32 位系统，`_arm64.deb` 用于 64 位系统，内置的发射程序也按对应架构提供；在树莓派上用 `dpkg --print-architecture` 查看该装哪一个。64 位系统**不能**直接安装 `armhf` 包——`apt` 无法为 64 位系统补齐 32 位依赖。
+
+普通 x86 电脑或其它非 ARM 架构设备无法使用本安装包（也没有树莓派 GPIO 可直接发射）。
 
 **Q：Pi 5 能用吗？**
 
@@ -239,8 +256,8 @@ sudo apt purge wanke-remote      # 连开关库、服务用户、sudoers 一起�
 
 **Q：Pi Zero W / Pi Zero 2 W 能用吗？**
 
-- **Pi Zero 2 W**：四核 Cortex-A53（可运行 armhf），与 Pi 3 / Pi 4 使用同一套 armhf 安装包和系统要求，推荐。
-- **Pi Zero W（初代）**：BCM2835 / ARMv6 单核，理论兼容但**未实机验证**。内置的 `sendiq` 按 ARMv6 指令集编译，安装包内也含 Python 3.7–3.15 字节码；必须使用 **32 位 Legacy 系统**（Raspbian Buster 或 Bullseye，对应 Python 3.7 / 3.9），不支持 Bookworm / Trixie；没有网口，只能 WiFi；准备一次试发会比 Pi 3 / Pi 4 慢，但仍可用。
+- **Pi Zero 2 W**：四核 Cortex-A53，按系统架构选择对应安装包（默认 32 位系统装 `armhf` 包，装 64 位系统则用 `arm64` 包），与 Pi 3 / Pi 4 要求一致，推荐。
+- **Pi Zero W（初代）**：BCM2835 / ARMv6 单核，理论兼容但**未实机验证**。内置的 `sendiq` 按 ARMv6 指令集编译，安装包内也含 Python 3.7–3.15 字节码，需安装 `armhf` 包并必须使用 **32 位 Legacy 系统**（Raspbian Buster 或 Bullseye，对应 Python 3.7 / 3.9），不支持 Bookworm / Trixie；没有网口，只能 WiFi；准备一次试发会比 Pi 3 / Pi 4 慢，但仍可用。
 
 **Q：可以同时开多个网页/手机控制吗？**
 

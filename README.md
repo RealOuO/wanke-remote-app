@@ -51,21 +51,32 @@
 | 树莓派 | Pi 3 / Pi 4（推荐）、Pi Zero 2 W、Pi Zero W（初代，32 位 Legacy 系统）；Pi 5 未验证；Raspberry Pi OS，已联网（任意用户名均可） |
 | 868MHz 天线 | 接在 GPIO4（物理引脚 7）；可用约 8.6cm 的 1/4 波长导线，或 868MHz 天线 |
 | 手机 / 电脑 | 与树莓派同一局域网 / WiFi |
-| 系统 | Raspberry Pi OS（buster / bullseye / bookworm / trixie）或 Debian / Ubuntu 系的 32 位 ARM 根文件系统；64 位 Raspberry Pi OS 默认兼容 armhf |
+| 系统 | Raspberry Pi OS（buster / bullseye / bookworm / trixie）或 Debian / Ubuntu 系的 ARM 根文件系统；安装包分 `armhf`（32 位系统）与 `arm64`（64 位系统）两种，在树莓派上用 `dpkg --print-architecture` 查看该装哪一种 |
 
-> **Pi Zero W（初代）说明**：BCM2835 / ARMv6 单核，理论兼容——内置 `sendiq` 按 ARMv6 指令集编译，包内也含 Python 3.7–3.15 字节码；但**必须使用 32 位 Legacy 系统**（Raspbian Buster / Bullseye），不支持 Bookworm / Trixie；目前未实机验证，单次试发准备也会比 Pi 3 / Pi 4 慢。新购建议优先 **Pi Zero 2 W**（四核，兼容现有 armhf 包）。Pi Zero 系列没有网口，仅支持 WiFi。
+> **Pi Zero W（初代）说明**：BCM2835 / ARMv6 单核，理论兼容——内置 `sendiq` 按 ARMv6 指令集编译，包内也含 Python 3.7–3.15 字节码；但**必须使用 32 位 Legacy 系统**（Raspbian Buster / Bullseye，装 `armhf` 包），不支持 Bookworm / Trixie；目前未实机验证，单次试发准备也会比 Pi 3 / Pi 4 慢。新购建议优先 **Pi Zero 2 W**（四核，按系统架构选择对应安装包）。Pi Zero 系列没有网口，仅支持 WiFi。
 >
 > **RTL-SDR 不必要**：安装包已内置发射所需数据，日常使用不需要额外录制工具。
 
 ## 🚀 安装（推荐：下载 `.deb`）
 
-到 [Releases](https://github.com/RealOuO/wanke-remote-app/releases) 页面下载最新版的
-`wanke-remote_<版本>_armhf.deb`（可同时下载 `SHA256SUMS` 校验），在树莓派上执行：
+到 [Releases](https://github.com/RealOuO/wanke-remote-app/releases) 页面下载最新版安装包（可同时下载 `SHA256SUMS` 校验）。安装包按系统架构分为两种，先在树莓派上确认：
+
+```bash
+dpkg --print-architecture   # 输出 armhf 或 arm64
+```
+
+- 输出 `armhf`（32 位 Raspberry Pi OS）→ 下载 `wanke-remote_<版本>_armhf.deb`
+- 输出 `arm64`（64 位 Raspberry Pi OS）→ 下载 `wanke-remote_<版本>_arm64.deb`
+
+下载后在树莓派上执行对应的一条命令：
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.2.0-1_armhf.deb
+sudo apt install ./wanke-remote_2.3.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.3.0-1_arm64.deb   # 64 位系统（arm64）
 ```
+
+> 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。
 
 安装包会自动：
 
