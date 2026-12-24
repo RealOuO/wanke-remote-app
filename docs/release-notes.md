@@ -1,3 +1,45 @@
+## 万科里享家 无线开关发射台 v2.4.0
+
+本版新增「快捷触发」、命令行工具 `wanke-trigger` 与可安装的 PWA：在原有网页控制台基础上，手机快捷指令、自动化与终端都能一键触发已保存的开关。
+
+### 安装 / 升级
+
+先在树莓派上确认系统架构，再安装对应的包：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.4.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.0-1_arm64.deb   # 64 位系统（arm64）
+```
+
+两条 `apt install` 按实际架构执行其中一条即可。已安装旧版的设备直接安装新包即可升级，已有开关库、配置与访问令牌保留。装好后在浏览器打开 `http://<树莓派IP>:8080/`。
+
+### 本版要点
+
+- **快捷触发**：网页「设置 → 快捷触发」选面板与按键，即可生成带访问令牌的链接并复制；链接形如 `http://<树莓派IP>:8080/api/trigger?token=<令牌>&panel=<面板>&key=<按键>`，可填进苹果「快捷指令」的「获取 URL 内容」、安卓 HTTP 工具或自动化。调用一次触发一次（翻转逻辑）。
+- **命令行 `wanke-trigger`**：随包安装，`wanke-trigger list` 列出面板，`wanke-trigger 厨房 1` 触发一次，`wanke-trigger url 厨房 1` 打印快捷链接；也支持 `--url` / `--token` 从同一局域网其它电脑调用。
+- **添加到主屏幕（PWA）**：手机浏览器打开后选「添加到主屏幕」，桌面出现「万科里享家」图标（iPhone Safari 可直接以独立窗口运行；安卓浏览器在局域网 `http://` 下可能只生成桌面快捷方式）；页面始终网络优先、接口不缓存，升级后刷新即看到新版。
+- **访问令牌**：首次安装自动随机生成到 `/etc/wanke-remote.token`（`sudo cat /etc/wanke-remote.token` 可查看），升级保留；快捷触发只允许家庭局域网与本机访问。
+- **双架构安装包**：继续同时提供 32 位（`armhf`）与 64 位（`arm64`）两个安装包，用 `dpkg --print-architecture` 的输出选择对应包。
+
+### 注意事项
+
+- 网页仍是无登录的局域网控制台，请只在可信的家庭网络中开放端口，不要映射到公网；带令牌的快捷触发链接也请勿公开分享。
+- 天线接 **GPIO4（物理引脚 7）**，可用约 8.6cm 导线。
+- 部分尚未验证的配置与扩展功能暂未支持，页面会给出提示，请保持默认设置。
+
+### 文件
+
+- `wanke-remote_2.4.0-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.4.0-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+详细说明见仓库 [README](https://github.com/RealOuO/wanke-remote-app#readme) 与 [使用说明](https://github.com/RealOuO/wanke-remote-app/blob/main/docs/guide.md)。遇到问题请到 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 反馈。
+
+---
+
 ## 万科里享家 无线开关发射台 v2.3.0
 
 本版新增 64 位（`arm64`）安装包，32 位与 64 位 Raspberry Pi OS 都能直接安装；同时更正了此前文档中“64 位系统可直接安装 32 位包”的错误说明。

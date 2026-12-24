@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/wanke-remote_2.3.0-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.0/wanke-remote_2.4.0-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/wanke-remote_2.3.0-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.0/wanke-remote_2.4.0-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.3.0/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.0/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.3.0-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.3.0-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.4.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.4.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -137,8 +137,13 @@ http://<树莓派IP>:8080/
 ### 3.3 「设置」
 
 - **运行状态**：服务在线状态、版本号与监听端口；
+- **快捷触发**：选择面板与按键，生成带令牌的触发链接并一键复制，可填进快捷指令或自动化（详见 §5.4）；
 - **配置备份**：导出开关库为 JSON / 导入 JSON（相同配置覆盖，适合换机迁移；导出文件不含内部编码）；
 - **最近发射**：本浏览器最近 12 次发射记录（仅保存在当前浏览器本地，可在设置页清空）。
+
+### 3.4 添加到主屏幕（PWA）
+
+用手机浏览器打开控制台后，在浏览器菜单里选「添加到主屏幕」（iPhone Safari 在分享菜单中），桌面会出现「万科里享家」应用图标，之后点图标打开，像 App 一样使用。iPhone Safari 可直接以独立窗口运行；安卓浏览器在局域网 `http://` 下可能只创建桌面快捷方式。页面始终联网读取最新内容，升级后刷新即可看到新版。
 
 ---
 
@@ -207,6 +212,29 @@ sudo -u wanke cp ~/switches.backup.json /var/lib/wanke-remote/switches.json  # �
 ```bash
 journalctl -u wanke-remote -n 100 --no-pager
 journalctl -u wanke-remote -f            # 实时跟踪
+```
+
+### 5.4 快捷触发（快捷指令 / 命令行）
+
+**网页生成链接**：进入「设置 → 快捷触发」，选择面板与按键，点「复制触发链接」。链接形如：
+
+```
+http://<树莓派IP>:8080/api/trigger?token=<令牌>&panel=<面板>&key=<按键序号>
+```
+
+- `panel` 可用面板名称或列表序号（从 1 开始）；`key` 可用按键序号（从 1 开始）或按键名称，单键面板可省略；
+- 调用一次触发一次，每次调用切换一次灯的状态；
+- 只允许家庭局域网与本机访问，局域网访问需带令牌。令牌在首次安装时随机生成到 `/etc/wanke-remote.token`，升级保留，可用 `sudo cat /etc/wanke-remote.token` 查看；删除该文件后重新安装安装包可重新生成；
+- 苹果「快捷指令」：新建快捷指令 → 添加操作「获取 URL 内容」→ 粘贴链接（方法 GET）→ 可放到主屏幕、Siri 或小组件；安卓 HTTP 工具与自动化同理；
+- 不要把端口映射到公网，也不要把令牌或链接公开分享。
+
+**命令行**（`/usr/bin/wanke-trigger`，默认调用本机服务）：
+
+```bash
+wanke-trigger list                  # 列出面板与按键
+wanke-trigger 厨房 1                 # 触发一次
+wanke-trigger url 厨房 1             # 打印对应的快捷触发链接
+wanke-trigger --url http://<树莓派IP>:8080 --token <令牌> 厨房 1   # 从局域网其它电脑调用
 ```
 
 ---
