@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.2/wanke-remote_2.4.2-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.5.0/wanke-remote_2.5.0-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.2/wanke-remote_2.4.2-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.5.0/wanke-remote_2.5.0-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.4.2/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.5.0/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.4.2-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.4.2-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.5.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.5.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -105,8 +105,10 @@ hostname -I                               # 记下树莓派的 IP，例如 192.1
 在手机或电脑浏览器打开：
 
 ```
-http://<树莓派IP>:8080/
+http://wanke.local:8080/
 ```
+
+> `wanke.local` 是安装包通过 mDNS 自动发布的固定域名，树莓派换了 IP 也不用改。个别网络不支持 `.local` 时，改用 `http://<树莓派IP>:8080/`（IP 可在路由器后台查看）。
 
 能看到「开关」页的样例面板卡片就说明安装成功。首次打开可点左侧「接入指南」查看安装与上手提示。
 
@@ -241,12 +243,13 @@ wanke-trigger --url http://<树莓派IP>:8080 --token <令牌> 厨房 1   # 从�
 
 ## 6. 常见问题（FAQ）
 
-**Q：浏览器打不开 `http://<树莓派IP>:8080/`？**
+**Q：浏览器打不开 `http://wanke.local:8080/` 或 `http://<树莓派IP>:8080/`？**
 
 1. `systemctl is-active wanke-remote` 是否为 `active`？不是就看 `journalctl -u wanke-remote -n 50`。
 2. 手机/电脑是否和树莓派在同一 WiFi/局域网（有些路由器开启了 AP 隔离，需关闭）。
-3. 树莓派 IP 是否变了（`hostname -I` 或路由器后台查看）。
-4. 是否改了端口（§5.1）。
+3. 先试 IP 地址：`hostname -I` 或路由器后台查看。`.local` 域名需要 mDNS（`avahi-daemon`），若网络屏蔽组播/开了 AP 隔离则可能解析不了，换 IP 地址访问即可。
+4. 树莓派 IP 是否变了（`hostname -I` 或路由器后台查看）。
+5. 是否改了端口（§5.1）。
 
 **Q：点「发射」提示失败？**
 

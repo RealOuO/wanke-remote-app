@@ -1,3 +1,43 @@
+## 万科里享家 无线开关发射台 v2.5.0
+
+本版新增固定访问域名 `wanke.local`，不再需要记树莓派的 IP。
+
+### 安装 / 升级
+
+先在树莓派上确认系统架构，再安装对应的包：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.5.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.5.0-1_arm64.deb   # 64 位系统（arm64）
+```
+
+已安装旧版的设备直接安装新包即可升级，已有开关库、配置与访问令牌保留。装好后在同一 WiFi 下打开 `http://wanke.local:8080/`。
+
+### 本版要点
+
+- **固定域名**：安装包通过 mDNS 把设备发布为 `wanke.local`，浏览器访问 `http://wanke.local:8080/` 即可；路由器重新分配 IP 后地址也不变；快捷触发链接和手机快捷方式会自动用这个域名；
+- **兼容 IP 访问**：个别网络不支持 `.local`（AP 隔离、屏蔽组播）时，仍可用 `http://<树莓派IP>:8080/`；接口、命令行、开关库均不变；
+- **卸载还原**：仅移除软件包时还原 avahi 原配置（purge）。
+
+### 注意事项
+
+- 网页仍是无登录的局域网控制台，请只在可信的家庭网络中开放端口，不要映射到公网；带令牌的快捷触发链接也请勿公开分享。
+- 天线接 **GPIO4（物理引脚 7）**，可用约 8.6cm 导线。
+- 首次安装会自动安装 `avahi-daemon` 依赖；若系统已禁用组播/开启了 AP 隔离，`.local` 域名可能无法解析，请使用 IP 地址访问。
+
+### 文件
+
+- `wanke-remote_2.5.0-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.5.0-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+详细说明见仓库 [README](https://github.com/RealOuO/wanke-remote-app#readme) 与 [使用说明](https://github.com/RealOuO/wanke-remote-app/blob/main/docs/guide.md)。遇到问题请到 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 反馈。
+
+---
+
 ## 万科里享家 无线开关发射台 v2.4.2
 
 本版放宽了双键面板第 2 个按键的试发限制：灯码为 0000 时只提示、不阻止发射。

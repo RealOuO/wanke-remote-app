@@ -89,8 +89,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.4.2-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.4.2-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.5.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.5.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。
@@ -106,8 +106,10 @@ sudo apt install ./wanke-remote_2.4.2-1_arm64.deb   # 64 位系统（arm64）
 安装完成后，在浏览器打开：
 
 ```
-http://<树莓派IP>:8080/
+http://wanke.local:8080/
 ```
+
+> 安装包会启用 mDNS，把设备以固定域名 `wanke.local` 发布到家庭局域网，树莓派换了 IP 也不用改地址。个别网络（AP 隔离或屏蔽组播）解析不了 `.local` 时，改用 `http://<树莓派IP>:8080/`（IP 可在路由器后台查看）。
 
 > 首次安装会自带 10 组样例面板（作者家中的配置，含「洗手台灯」），可在网页里改名、删除或清空。
 > 升级 / 重装**不会覆盖**已有的开关库。
