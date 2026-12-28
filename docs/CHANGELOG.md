@@ -1,5 +1,13 @@
 # 更新日志
 
+## v2.6.0 (2026-12-28) · 新增性能监控面板
+
+- **新增「性能监控」页**：侧边栏新增入口（`#perf`），每 2 秒刷新，展示 CPU 使用率与趋势、SoC 温度、内存构成与使用率、平均负载、CPU 频率与调速器、降频/欠压标记、所有 `thermal_zone` 温度、存储占用、当前 IP/网卡/WiFi 信号、最近 10 次发射耗时；有风扇的设备额外显示转速；支持「复制摘要」；
+- **新增只读接口 `/api/perf`**：采集自 `/proc/stat`、`/proc/meminfo`、`/proc/loadavg`、`/sys/class/thermal`、cpufreq、`/sys/class/hwmon`、`/proc/net/wireless` 等，无需额外依赖；首次请求补采 0.2 秒以立即给出 CPU 使用率；
+- **发射计时**：服务端在每次发射成功后记录耗时（保留最近 10 次），供性能页面展示；
+- **服务权限**：`wanke-remote.service` 增加 `SupplementaryGroups=video`，使服务用户可读取降频/欠压标记；`/sys/.../get_throttled` 可读时优先使用 sysfs；
+- **兼容性**：开关控制、快捷触发、命令行、`wanke.local` 与开关库均不变；升级不丢配置；同步刷新 Python 3.7 字节码。
+
 ## v2.5.0 (2026-12-25) · 固定访问域名 wanke.local
 
 - **新增 mDNS 固定域名**：安装后可在同一 WiFi 下用 `http://wanke.local:8080/` 访问发射台，树莓派换了 IP 也不用改地址；快捷触发的链接会自动使用当前打开的域名，手机快捷指令与主屏幕图标不再依赖 IP；

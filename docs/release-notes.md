@@ -1,3 +1,50 @@
+## 万科里享家 无线开关发射台 v2.6.0
+
+本版新增「性能监控」页面，便于查看树莓派运行状态并对比 Pi 4 与 1 A+ 的性能差异。
+
+### 安装 / 升级
+
+先在树莓派上确认系统架构，再安装对应的包：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.6.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.6.0-1_arm64.deb   # 64 位系统（arm64）
+```
+
+已安装旧版的设备直接安装新包即可升级，已有开关库、配置与访问令牌保留。装好后在同一 WiFi 下打开 `http://wanke.local:8080/`。
+
+### 本版要点
+
+- **新增「性能监控」页**（侧边栏入口 / `#perf`）：每 2 秒刷新，只读 `/proc` 与 `/sys`，不增加额外依赖；
+  - 顶部指标卡：CPU 使用率、SoC 温度、内存使用率、平均负载；
+  - 近 60 秒 CPU / 温度趋势曲线、内存构成（已用 / 缓存 / 空闲 / Swap）；
+  - 温度与频率：温度传感器、当前频率与上限、调速器、降频/欠压标记（有风扇时显示转速）；
+  - 发射耗时：最近一次、近 10 次范围与平均（完成一次发射后开始记录）；
+  - 设备信息：型号、系统、内核、存储占用量、当前 IP / 网卡 / WiFi 信号；
+  - 「复制摘要」一键复制当前关键指标，方便在两台设备间对照。
+- **新增只读接口 `/api/perf`**：返回上述性能数据（型号/架构、CPU/负载、温度/降频、内存、频率、存储、网络、最近发射耗时样本）；
+- **服务权限补充**：systemd 单元增加 `SupplementaryGroups=video`，使服务用户可读取降频/欠压标记（`vcgencmd`），`/sys/.../get_throttled` 可读时优先走 sysfs；
+- **兼容性**：开关控制、快捷触发、命令行、`wanke.local` 与开关库均不变；升级保留配置。
+
+### 注意事项
+
+- 性能监控页面会每 2 秒请求一次 `/api/perf`，仅在页面打开且处于前台时轮询；树莓派 1 A+ 单核请求耗时约 0.1 秒，属正常现象。
+- 降频标记需要 `vcgencmd`（随 Raspberry Pi OS 提供）与 video 组权限；缺失时该卡片显示「—」，不影响其他指标。
+- 网页仍是无登录的局域网控制台，请只在可信的家庭网络中开放端口，不要映射到公网；带令牌的快捷触发链接也请勿公开分享。
+
+### 文件
+
+- `wanke-remote_2.6.0-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.6.0-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+详细说明见仓库 [README](https://github.com/RealOuO/wanke-remote-app#readme) 与 [使用说明](https://github.com/RealOuO/wanke-remote-app/blob/main/docs/guide.md)。遇到问题请到 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 反馈。
+
+---
+
 ## 万科里享家 无线开关发射台 v2.5.0
 
 本版新增固定访问域名 `wanke.local`，不再需要记树莓派的 IP。
