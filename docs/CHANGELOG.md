@@ -1,5 +1,15 @@
 # 更新日志
 
+## v2.7.0 (2026-12-29) · 设置页一键升级
+
+- **检查更新**：设置页「关于」卡新增「检查更新」按钮，查询 GitHub 最新 Release 并与当前版本比较；有新版时显示版本号、更新说明和「升级到 vX.Y.Z」按钮；
+- **一键升级（网页点按钮，无需命令行）**：`POST /api/update` 后台完成：按 `dpkg --print-architecture` 选择 armhf / arm64 安装包 → 下载到 `/var/lib/wanke-remote/updates/` → 按 Release 的 `SHA256SUMS` 校验 → 备份当前版本 → 调用 sudoers 仅放行固定路径的升级助手 `/usr/local/sbin/wanke-update` 执行 `dpkg -i`；页面显示下载 / 校验 / 安装进度，完成自动刷新；安装失败自动回退到上一版本；
+- **升级期间发射保护**：升级过程中 `/api/send`、`/api/trigger` 返回 409（正在升级），正在发射时不允许开始升级；
+- **新增接口**：`GET /api/update/check`（`?force=1` 忽略 5 分钟缓存）、`POST /api/update`、`GET /api/update/status`，均仅允许局域网 / 本机访问；
+- **升级助手**：安装包新增 `/usr/local/sbin/wanke-update` 与一条 sudoers 规则；助手只接受 `/var/lib/wanke-remote/updates/` 下属于 `wanke-remote` 的 deb，并把自己放进独立 systemd 单元执行，避免安装脚本重启服务时中断；
+- **首次升级说明**：v2.6.1 及更早版本不含升级助手，需手动安装一次 v2.7.0；之后可在网页直接点按钮升级；
+- **兼容性**：开关库、配置文件、访问令牌、快捷触发、运行日志与性能监控均保留。
+
 ## v2.6.1 (2026-12-29) · 设置页新增运行日志
 
 - **运行日志（默认折叠）**：设置页「最近发射」下方新增折叠卡片；收起时只显示「最近 N 条 · 失败 N · HH:MM 更新」，不轮询；点开后每 2 秒增量拉取，收起 / 离开设置页 / 页面切到后台即停止；

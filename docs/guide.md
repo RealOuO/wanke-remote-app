@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.6.1/wanke-remote_2.6.1-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.7.0/wanke-remote_2.7.0-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.6.1/wanke-remote_2.6.1-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.7.0/wanke-remote_2.7.0-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.6.1/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.7.0/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.6.1-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.6.1-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.7.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.7.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -143,6 +143,7 @@ http://wanke.local:8080/
 - **配置备份**：导出开关库为 JSON / 导入 JSON（相同配置覆盖，适合换机迁移；导出文件不含内部编码）；
 - **最近发射**：本浏览器最近 12 次发射记录（仅保存在当前浏览器本地，可在设置页清空）；
 - **运行日志**：默认折叠，记录每次发射（含拒绝 / 失败）与配置变更及当时的温度、内存可用、频率、欠压与 WiFi 信号；展开后每 2 秒刷新，可筛选、复制最近 50 条或清空。日志仅保存在内存（最多 200 条，重启清零），不包含访问令牌、拨码与码字。
+- **检查更新 / 一键升级**：点「检查更新」查询 GitHub 最新 Release；有新版时显示更新说明和「升级到 vX.Y.Z」，点一下即可下载、校验并安装（服务短暂重启约 3–5 秒，页面自动刷新），无需在树莓派上执行命令；安装失败会自动回退上一版本。
 
 ### 3.4 添加到主屏幕（PWA）
 

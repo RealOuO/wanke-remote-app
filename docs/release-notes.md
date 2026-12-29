@@ -1,3 +1,45 @@
+## 万科里享家 无线开关发射台 v2.7.0
+
+本版在设置页新增「检查更新 / 一键升级」：查询 GitHub 最新 Release，点按钮即可完成下载、校验与安装，无需在树莓派上执行命令。
+
+### 安装 / 升级
+
+先在树莓派上确认系统架构，再安装对应的包：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.7.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.7.0-1_arm64.deb   # 64 位系统（arm64）
+```
+
+已安装 v2.6.1 及更早版本的设备，本次需手动安装一次 v2.7.0（该版本起带上升级助手）；之后再升级可直接在网页设置页点「检查更新 → 升级」。已有开关库、配置、访问令牌与日志/性能功能均保留。
+
+### 本版要点
+
+- **检查更新**：设置页「关于」卡新增「检查更新」按钮，查询 GitHub 最新 Release 并与当前版本比较；有新版时显示版本号、更新说明和「升级到 vX.Y.Z」按钮；
+- **一键升级**：点击升级后，服务自动下载对应架构（armhf / arm64）的安装包，按 `SHA256SUMS` 校验 SHA256，备份当前版本，再通过仅放行固定路径的升级助手安装；页面显示下载 / 校验 / 安装进度，完成后自动刷新；下载失败、校验失败或安装失败不会破坏现有版本，安装失败会回退到上一版本；
+- **升级期间保护**：升级进行中会临时拒绝发射请求（返回 409），正在发射时也无法开始升级；
+- **仅局域网**：新增 `/api/update/check`、`/api/update`、`/api/update/status` 仅允许家庭局域网 / 本机访问；设备只主动出站访问 GitHub，不需要公网映射或端口转发；
+- **兼容性**：开关库、配置文件、访问令牌、快捷触发、运行日志与性能监控均不变。
+
+### 注意事项
+
+- 升级时服务会短暂重启（约 3–5 秒），期间网页会提示等待并自动恢复；请避开正在发射时点击。
+- 设备需要能访问 GitHub；若网络无法访问，检查更新会显示失败原因，不影响正常开关使用。
+- 只接受本项目的 Release 安装包（固定包名 + SHA256 校验 + sudoers 仅放行单个助手脚本）。
+
+### 文件
+
+- `wanke-remote_2.7.0-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.7.0-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+详细说明见仓库 [README](https://github.com/RealOuO/wanke-remote-app#readme) 与 [使用说明](https://github.com/RealOuO/wanke-remote-app/blob/main/docs/guide.md)。遇到问题请到 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 反馈。
+
+---
+
 ## 万科里享家 无线开关发射台 v2.6.1
 
 本版在设置页新增「运行日志」，用于排查灯不亮、触发失败或配置异常；默认折叠，需要时展开查看。
