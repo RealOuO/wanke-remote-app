@@ -1,3 +1,36 @@
+## 万科里享家 无线开关发射台 v2.7.2
+
+本版修复 v2.7.0 一键升级在部分网络下下载失败的问题：改为经 GitHub API 资产地址下载、优先用 Release `digest` 做 SHA256 校验，并增加重试。
+
+### 安装 / 升级
+
+- 已装 v2.7.0 / v2.7.1 的设备：本次请手动安装一次（旧版下载逻辑在 GitHub 直连不稳定时会失败），装好后后续升级可在网页点按钮完成；
+- v2.6.1 及以前版本同样手动安装一次：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.7.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.7.2-1_arm64.deb   # 64 位系统（arm64）
+```
+
+### 本版要点
+
+- **下载改走 API 资产地址**：`api.github.com/repos/<repo>/releases/assets/<id>`（`Accept: application/octet-stream`）→ release-assets，原 `github.com/.../download` 地址作为后备；
+- **校验用 Release 的 `digest`**：不再依赖单独下载 `SHA256SUMS`，缺失时才回退读取；
+- **下载重试 3 次**：校验大小与 SHA256，不符即丢弃并报错；备份当前版本失败不阻塞升级；
+- **状态修正**：开始升级时清除上次结果文件，避免误判；
+- **耗时提示**：升级约 10–20 秒（实测约 18 秒）。
+
+### 文件
+
+- `wanke-remote_2.7.2-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.7.2-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+---
+
 ## 万科里享家 无线开关发射台 v2.7.1
 
 本版仅修正升级耗时提示（实测约 10–20 秒），功能与 v2.7.0 相同。
