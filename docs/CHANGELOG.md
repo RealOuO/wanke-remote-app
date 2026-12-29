@@ -1,5 +1,10 @@
 # 更新日志
 
+## v2.7.3 (2026-12-29) · 验证网页一键升级
+
+- 功能与 v2.7.2 相同；本版用于验证网页端「检查更新 → 升级」全流程（v2.7.2 → v2.7.3 在树莓派 4 上实测通过：网页点击后自动下载、SHA256 校验、升级助手安装、服务重启、页面刷新到新版本）；
+- v2.7.2 及之后版本可直接在网页升级，不再需要命令行。
+
 ## v2.7.2 (2026-12-29) · 修复 GitHub 下载不稳定导致一键升级失败
 
 - **下载改走 API 资产地址**：在树莓派上实测 `github.com/releases/download` 连接时常超时，但 `api.github.com` 稳定 → 改为用 `api.github.com/repos/.../releases/assets/<id>`（`Accept: application/octet-stream`）下载安装包，再自动重定向到 release-assets；原浏览器地址作为后备；

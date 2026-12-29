@@ -1,3 +1,28 @@
+## 万科里享家 无线开关发射台 v2.7.3
+
+本版功能与 v2.7.2 相同，用于验证网页端一键升级全流程。
+
+### 安装 / 升级
+
+- 已装 v2.7.2 的设备：打开网页「设置 → 关于 → 检查更新」，点「升级到 v2.7.3」即可（无需命令行）；
+- v2.7.1 及以前版本（下载逻辑有缺陷）：请手动安装一次：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.7.3-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.7.3-1_arm64.deb   # 64 位系统（arm64）
+```
+
+### 文件
+
+- `wanke-remote_2.7.3-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.7.3-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+---
+
 ## 万科里享家 无线开关发射台 v2.7.2
 
 本版修复 v2.7.0 一键升级在部分网络下下载失败的问题：改为经 GitHub API 资产地址下载、优先用 Release `digest` 做 SHA256 校验，并增加重试。
