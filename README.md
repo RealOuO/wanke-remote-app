@@ -16,12 +16,12 @@
 ## ✨ 功能特性
 
 - **全屋开关一个入口**：首页按面板展示所有开关，点按键即发射；单键 / 双键面板都支持。
-- **快捷触发与命令行**：设置页选择面板与按键即可生成带令牌的触发链接，填进苹果「快捷指令」等支持 HTTP 的工具，或在树莓派终端用 `wanke-trigger` 命令行触发；链接仅家庭局域网有效。
+- **快捷触发与命令行**：设置页选择面板与按键即可生成带令牌的触发链接，填进苹果「快捷指令」等支持 HTTP 的工具，或在树莓派终端用 `kelin-trigger` 命令行触发；链接仅家庭局域网有效。
 - **可添加到主屏幕**：支持 PWA，手机浏览器中选「添加到主屏幕」后以独立窗口运行（iPhone Safari 可直接独立窗口打开；安卓浏览器在局域网 `http://` 下可能只生成桌面快捷方式）；页面保持网络优先，升级后刷新即最新界面。
 - **性能监控**：新增「性能监控」页，实时查看设备型号与架构、CPU 使用率、SoC 温度、内存构成、CPU 频率与调速器、降频/欠压标记、存储、网络信号和最近 10 次发射耗时；适合对比树莓派 4 与 1 A+ 的运行差异。
 - **运行日志**：设置页新增默认折叠的「运行日志」，记录每次发射 / 拒绝 / 配置变更与当时的温度、内存、频率、欠压与 WiFi 信号；展开才刷新，最多保留 200 条（仅内存，重启清零），可筛选、复制与清空。
 - **检查更新与一键升级**：设置页「关于」卡可检查 GitHub 最新 Release；有新版时点「升级」自动下载对应架构安装包、SHA256 校验、备份旧版并安装；安装失败或新版本服务未正常启动会自动回退到上一版本，失败后可直接再点「升级」重试，无需在树莓派上执行命令。
-- **WiFi 热点配网**：没有网络可用时自动开启配网热点 `Wanke-XXXX`（默认密码 `wanke1234`），手机连上后自动弹出配网页（或打开 `http://192.168.4.1`），选家里 2.4GHz WiFi 输入密码即可联网；也可在设置页「网络」点「切换 WiFi」主动进入（10 分钟无人配置自动切回原 WiFi），失败自动回到热点并提示原因。
+- **WiFi 热点配网**：没有网络可用时自动开启配网热点 `Kelin-XXXX`（默认密码 `kelin1234`），手机连上后自动弹出配网页（或打开 `http://192.168.4.1`），选家里 2.4GHz WiFi 输入密码即可联网；也可在设置页「网络」点「切换 WiFi」主动进入（10 分钟无人配置自动切回原 WiFi），失败自动回到热点并提示原因。
 - **按拨码配置**：对照实体开关在网页上拨码并保存，之后一键发射。
 - **无需额外工具**：安装包内置运行所需的发射组件与数据，日常使用不依赖 RTL-SDR 或外部录制文件。
 - **零学习成本**：内置「接入指南」页：装包 → 按拨码配置 → 试发保存。
@@ -53,7 +53,7 @@
 
 ## 📶 WiFi 热点配网（换路由器 / 首次联网）
 
-树莓派没有网络、或连不上已保存的 WiFi 时，会自动开启一个配网热点 `Wanke-XXXX`（WPA2，默认密码 `wanke1234`）；手机连上热点后一般会自动弹出配网页，选家里 WiFi、输密码即可联网，不再需要网线或翻 SD 卡。
+树莓派没有网络、或连不上已保存的 WiFi 时，会自动开启一个配网热点 `Kelin-XXXX`（WPA2，默认密码 `kelin1234`）；手机连上热点后一般会自动弹出配网页，选家里 WiFi、输密码即可联网，不再需要网线或翻 SD 卡。
 
 ### 什么时候会开热点
 
@@ -64,7 +64,7 @@
 | 设备已联网，想主动换 WiFi | 网页「设置 → 网络」→ 点「切换 WiFi」→ 确定 | 立即（当前网络会断约 1 分钟） |
 | 配网失败 | 自动 | 几秒后重新开热点，配网页显示失败原因 |
 
-热点名后缀 `XXXX` 取无线网卡 MAC 后 4 位（例如 `Wanke-9349`、`Wanke-2017`），**重装系统或换 SD 卡不会变**，只有换无线网卡（或系统改写 MAC）才会变。
+热点名后缀 `XXXX` 取无线网卡 MAC 后 4 位（例如 `Kelin-9349`、`Kelin-2017`），**重装系统或换 SD 卡不会变**，只有换无线网卡（或系统改写 MAC）才会变。
 
 ### 手机配网步骤
 
@@ -72,12 +72,12 @@
 |---|---|---|
 | <img src="docs/images/screenshot-portal-main.png" width="230"> | <img src="docs/images/screenshot-portal-selected.png" width="230"> | <img src="docs/images/screenshot-portal-manual.png" width="230"> |
 
-1. **手机连热点**：在手机 Wi-Fi 列表里找到 `Wanke-XXXX`，输入热点密码（默认 `wanke1234`）；连上后手机访问其他网址会被强制门户接管；
+1. **手机连热点**：在手机 Wi-Fi 列表里找到 `Kelin-XXXX`，输入热点密码（默认 `kelin1234`）；连上后手机访问其他网址会被强制门户接管；
 2. **打开配网页**：多数手机会自动弹出「连接家里的 WiFi」页面；没弹出就用浏览器打开 **`http://192.168.4.1`**；
 3. **选 WiFi**：页面「附近的 WiFi」列出设备扫描到的网络（2.4GHz 优先，信号强的排前面），每项显示名称、加密方式（`WPA2` / `WPA1 WPA2` / `开放网络`）与信号格；5GHz 网络灰显并标「**5G 不支持**」，不能选；没看到家里 WiFi 点右上角「**刷新**」；隐藏网络点底部「**手动输入**」填名称；
 4. **输密码**：点一下 WiFi 名称，底部固定栏出现密码输入框（开放网络不显示），输入密码后点蓝色「**连接**」（密码 8–63 位，或 64 位十六进制）；
 5. **等待结果**：进入「正在连接「WiFi 名称」」页面，约 10–20 秒，期间热点会暂时消失、手机可能自动切到别的网络，属正常现象；
-6. **成功**：设备自动连上家里 WiFi、退出配网并关闭热点，手机切回家里的 WiFi 后打开 `http://wanke.local:8080/` 即可使用；
+6. **成功**：设备自动连上家里 WiFi、退出配网并关闭热点，手机切回家里的 WiFi 后打开 `http://kelin.local:8080/` 即可使用；
    **失败**：热点几秒后自动恢复，配网页顶部出现红色错误条并刷新列表，改对后可直接重试。
 
 | ④ 正在连接（热点会暂时消失） | ⑤ 失败示例（顶部红色错误条，可重试） |
@@ -89,7 +89,7 @@
 | 区域 | 内容 |
 |---|---|
 | 顶部标题 | 「连接家里的 WiFi」+「选择下面的 2.4GHz 网络并输入密码，配好后设备会自动联网。」 |
-| 当前热点 | 标题下方胶囊标签 `当前热点 Wanke-XXXX` |
+| 当前热点 | 标题下方胶囊标签 `当前热点 Kelin-XXXX` |
 | 错误条 | 失败时显示在热点标签下方（红色），内容见下表 |
 | 附近的 WiFi | 卡片标题 + 右上角「刷新」；每项为 WiFi 名、加密方式、信号格；5GHz 灰显标「5G 不支持」 |
 | 底部提示 | 「只支持 2.4GHz WiFi，5GHz 网络暂不能用。若手机没有自动弹出本页，请用浏览器打开 http://192.168.4.1。」 |
@@ -105,23 +105,23 @@
 | 找不到这个 WiFi，请确认名称并靠近路由器后重试 | 扫描不到该 WiFi：确认名称、靠近路由器；隐藏网络请手动输入 |
 | 已连上路由器，但没拿到 IP 地址（请检查路由器 DHCP） | 路由器 DHCP 关闭或地址池已满 |
 | 连接超时，可能是信号弱或密码不对 | 45 秒内没连上；靠近路由器或重试 |
-| 没有修改网络设置的权限（请检查 NetworkManager） | 系统权限异常，查看 `journalctl -u wanke-provision` |
+| 没有修改网络设置的权限（请检查 NetworkManager） | 系统权限异常，查看 `journalctl -u kelin-provision` |
 | 连接失败：…… | 其他错误及原始输出 |
 
 ### 主动换 WiFi（设置页「网络」卡片）
 
-设备已经联网时，在网页「**设置 → 网络**」卡片可见当前 WiFi、本机地址、信号强度、配网热点名，点「**切换 WiFi**」并确认后立即开热点（当前网络会断约 1 分钟）；几秒后卡片变为「配网热点中：Wanke-XXXX」「192.168.4.1（热点）」，下方展开热点名、密码、3 步提示与自动切回时间，再按上面的手机步骤操作即可。10 分钟内无人配置会自动切回原来的 WiFi。
+设备已经联网时，在网页「**设置 → 网络**」卡片可见当前 WiFi、本机地址、信号强度、配网热点名，点「**切换 WiFi**」并确认后立即开热点（当前网络会断约 1 分钟）；几秒后卡片变为「配网热点中：Kelin-XXXX」「192.168.4.1（热点）」，下方展开热点名、密码、3 步提示与自动切回时间，再按上面的手机步骤操作即可。10 分钟内无人配置会自动切回原来的 WiFi。
 
 ![设置 · 网络卡片](docs/images/screenshot-network-card.png)
 
 ### 修改热点名 / 密码等参数
 
-编辑 `/etc/wanke-provision.conf`（`KEY=VALUE`，注释掉的行用默认值），保存后 `sudo systemctl restart wanke-provision` 生效（升级安装包时保留修改）：
+编辑 `/etc/kelin-provision.conf`（`KEY=VALUE`，注释掉的行用默认值），保存后 `sudo systemctl restart kelin-provision` 生效（升级安装包时保留修改）：
 
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
-| `AP_SSID_PREFIX` | `Wanke-` | 热点名前缀；实际热点名 = 前缀 + 无线网卡 MAC 后 4 位 |
-| `AP_PASS` | `wanke1234` | 热点密码，8–63 位（不合法会回退默认） |
+| `AP_SSID_PREFIX` | `Kelin-` | 热点名前缀；实际热点名 = 前缀 + 无线网卡 MAC 后 4 位 |
+| `AP_PASS` | `kelin1234` | 热点密码，8–63 位（不合法会回退默认） |
 | `AP_CHANNEL` | `6` | 2.4G 信道 |
 | `AP_TIMEOUT` | `600` | 主动切换后，多少秒无人配置就自动切回原 WiFi |
 | `BOOT_WAIT` | `40` | 有已存 WiFi 时，开机连接失败后等多久再开热点 |
@@ -130,8 +130,8 @@
 
 ```bash
 # 改热点密码示例
-sudo sed -i 's/^#*AP_PASS=.*/AP_PASS=MyHome1234/' /etc/wanke-provision.conf
-sudo systemctl restart wanke-provision
+sudo sed -i 's/^#*AP_PASS=.*/AP_PASS=MyHome1234/' /etc/kelin-provision.conf
+sudo systemctl restart kelin-provision
 ```
 
 > 完整说明、排错与命令见 **[使用说明 §5.5 WiFi 配网](docs/guide.md#55-wifi-配网换路由器--首次联网)**；依赖 NetworkManager（`nmcli`）与 `dnsmasq-base`（Raspberry Pi OS Bookworm 默认自带）。
@@ -159,8 +159,8 @@ sudo systemctl restart wanke-provision
 dpkg --print-architecture
 ```
 
-- 输出 `armhf` → **32 位系统**，安装 `wanke-remote_<版本>_armhf.deb`
-- 输出 `arm64` → **64 位系统**，安装 `wanke-remote_<版本>_arm64.deb`
+- 输出 `armhf` → **32 位系统**，安装 `kelin-remote_<版本>_armhf.deb`
+- 输出 `arm64` → **64 位系统**，安装 `kelin-remote_<版本>_arm64.deb`
 
 常见情况对照（同一型号刷了不同系统，以命令实际输出为准）：
 
@@ -179,8 +179,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.8.7-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.8.7-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.0.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.0.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。
@@ -188,18 +188,18 @@ sudo apt install ./wanke-remote_2.8.7-1_arm64.deb   # 64 位系统（arm64）
 安装包会自动：
 
 1. 检查 / 安装依赖：`python3 (>= 3.7)`、`python3-flask`、`python3-numpy`、`sudo`、`adduser`、`libc6`、`libstdc++6`、`libgcc-s1`（或 `libgcc1`），均由 `apt` 自动补齐
-2. 把程序装到 `/opt/wanke-remote/`，用户数据放到 `/var/lib/wanke-remote/switches.json`
-3. 创建专用系统用户 `wanke`，并只授予它运行 `/opt/wanke-remote/bin/sendiq` 的免密 sudo
-4. 注册并启动开机自启服务 `wanke-remote.service`（默认监听 `0.0.0.0:8080`）
-5. 写入配置文件 `/etc/wanke-remote.conf`（端口等参数可改，见 [使用说明 · 修改端口](docs/guide.md#51-修改端口或其他参数)）
+2. 把程序装到 `/opt/kelin-remote/`，用户数据放到 `/var/lib/kelin-remote/switches.json`
+3. 创建专用系统用户 `kelin`，并只授予它运行 `/opt/kelin-remote/bin/sendiq` 的免密 sudo
+4. 注册并启动开机自启服务 `kelin-remote.service`（默认监听 `0.0.0.0:8080`）
+5. 写入配置文件 `/etc/kelin-remote.conf`（端口等参数可改，见 [使用说明 · 修改端口](docs/guide.md#51-修改端口或其他参数)）
 
 安装完成后，在浏览器打开：
 
 ```
-http://wanke.local:8080/
+http://kelin.local:8080/
 ```
 
-> 安装包会启用 mDNS，把设备以固定域名 `wanke.local` 发布到家庭局域网，树莓派换了 IP 也不用改地址。个别网络（AP 隔离或屏蔽组播）解析不了 `.local` 时，改用 `http://<树莓派IP>:8080/`（IP 可在路由器后台查看）。
+> 安装包会启用 mDNS，把设备以固定域名 `kelin.local` 发布到家庭局域网，树莓派换了 IP 也不用改地址。个别网络（AP 隔离或屏蔽组播）解析不了 `.local` 时，改用 `http://<树莓派IP>:8080/`（IP 可在路由器后台查看）。
 
 > 首次安装会自带 10 组样例面板（作者家中的配置，含「洗手台灯」），可在网页里改名、删除或清空。
 > 升级 / 重装**不会覆盖**已有的开关库。
@@ -217,15 +217,15 @@ http://wanke.local:8080/
 
 | 路径 | 说明 |
 |---|---|
-| `/opt/wanke-remote/` | 程序文件（网页与内置运行数据、`bin/sendiq`、按 Python 版本预编译的运行组件） |
-| `/var/lib/wanke-remote/switches.json` | 开关库（`wanke:wanke`，权限 `0640`） |
-| `/run/wanke-remote/` | 运行期临时目录 |
-| `/usr/bin/wanke-txapp` | 启动器，按系统 `python3` 版本选择运行组件 |
-| `/usr/bin/wanke-trigger` | 命令行触发工具（`wanke-trigger list` / `wanke-trigger 厨房 1`） |
-| `wanke-remote.service` | systemd 服务，以 `wanke` 用户运行 |
-| `/etc/wanke-remote.conf` | 运行配置文件（端口 `PORT` 等，conffile，升级保留修改） |
-| `/etc/wanke-remote.token` | 快捷触发访问令牌（首次安装随机生成，升级保留） |
-| `/etc/sudoers.d/wanke-remote` | 仅允许 `wanke` 免密执行 `/opt/wanke-remote/bin/sendiq` |
+| `/opt/kelin-remote/` | 程序文件（网页与内置运行数据、`bin/sendiq`、按 Python 版本预编译的运行组件） |
+| `/var/lib/kelin-remote/switches.json` | 开关库（`kelin:kelin`，权限 `0640`） |
+| `/run/kelin-remote/` | 运行期临时目录 |
+| `/usr/bin/kelin-txapp` | 启动器，按系统 `python3` 版本选择运行组件 |
+| `/usr/bin/kelin-trigger` | 命令行触发工具（`kelin-trigger list` / `kelin-trigger 厨房 1`） |
+| `kelin-remote.service` | systemd 服务，以 `kelin` 用户运行 |
+| `/etc/kelin-remote.conf` | 运行配置文件（端口 `PORT` 等，conffile，升级保留修改） |
+| `/etc/kelin-remote.token` | 快捷触发访问令牌（首次安装随机生成，升级保留） |
+| `/etc/sudoers.d/kelin-remote` | 仅允许 `kelin` 免密执行 `/opt/kelin-remote/bin/sendiq` |
 
 包内所有路径都是标准系统目录，**没有任何 `/home/<用户名>` 之类写死的路径**，不同用户名的树莓派都能直接安装使用。
 
@@ -246,28 +246,28 @@ http://<树莓派IP>:8080/api/trigger?token=<令牌>&panel=<面板>&key=<按键�
 **命令行触发**：在树莓派终端执行（默认调用本机服务）：
 
 ```bash
-wanke-trigger list                  # 列出面板与按键
-wanke-trigger 厨房 1                 # 触发「厨房」的第 1 个按键
-wanke-trigger url 客厅/入户 客厅      # 打印对应的快捷触发链接
+kelin-trigger list                  # 列出面板与按键
+kelin-trigger 厨房 1                 # 触发「厨房」的第 1 个按键
+kelin-trigger url 客厅/入户 客厅      # 打印对应的快捷触发链接
 ```
 
-从同一局域网的电脑远程调用：`wanke-trigger --url http://<树莓派IP>:8080 --token <令牌> 厨房 1`（令牌可用 `sudo cat /etc/wanke-remote.token` 查看）。
+从同一局域网的电脑远程调用：`kelin-trigger --url http://<树莓派IP>:8080 --token <令牌> 厨房 1`（令牌可用 `sudo cat /etc/kelin-remote.token` 查看）。
 
 ## 🔧 常用运维
 
 ```bash
-systemctl status wanke-remote --no-pager     # 查看服务状态
-sudo systemctl restart wanke-remote          # 重启服务（修改配置 / 端口后）
-journalctl -u wanke-remote -n 50 --no-pager  # 查看日志
-sudo apt remove wanke-remote                 # 卸载（保留开关库）
-sudo apt purge wanke-remote                  # 彻底卸载（同时删除开关库和 wanke 用户）
+systemctl status kelin-remote --no-pager     # 查看服务状态
+sudo systemctl restart kelin-remote          # 重启服务（修改配置 / 端口后）
+journalctl -u kelin-remote -n 50 --no-pager  # 查看日志
+sudo apt remove kelin-remote                 # 卸载（保留开关库）
+sudo apt purge kelin-remote                  # 彻底卸载（同时删除开关库和 kelin 用户）
 ```
 
-- **改端口**：编辑 `/etc/wanke-remote.conf`，取消注释并写入 `PORT=8090`（默认 `8080`），
-  然后 `sudo systemctl restart wanke-remote`，网页地址变为 `http://<树莓派IP>:8090/`。
+- **改端口**：编辑 `/etc/kelin-remote.conf`，取消注释并写入 `PORT=8090`（默认 `8080`），
+  然后 `sudo systemctl restart kelin-remote`，网页地址变为 `http://<树莓派IP>:8090/`。
   其它运行参数已按实测结果预置，非必要请勿修改；具体见 [使用说明 · 高级配置](docs/guide.md#5-高级配置)。
-- **备份 / 迁移**：在网页「设置」页导出 JSON，换机后在「设置」页导入即可；数据也保存在 `/var/lib/wanke-remote/switches.json`。
-- **查看快捷触发令牌**：`sudo cat /etc/wanke-remote.token`；需要重新生成时删除该文件后重新安装安装包即可。
+- **备份 / 迁移**：在网页「设置」页导出 JSON，换机后在「设置」页导入即可；数据也保存在 `/var/lib/kelin-remote/switches.json`。
+- **查看快捷触发令牌**：`sudo cat /etc/kelin-remote.token`；需要重新生成时删除该文件后重新安装安装包即可。
 
 ## ⚠️ 安全与合规提示
 
@@ -282,9 +282,11 @@ sudo apt purge wanke-remote                  # 彻底卸载（同时删除开关
 - [页面功能介绍](docs/pages.md)（每个页面的区域、按钮与交互说明）
 - [使用说明 · 从安装到日常使用](docs/guide.md)
 - [更新日志](docs/CHANGELOG.md)（最新版本的更新说明见 [docs/release-notes.md](docs/release-notes.md)）
+- [WiFi 配网方案：自己开热点、手机配网](docs/provisioning.md)（流程图见 [docs/provisioning-flow.svg](docs/provisioning-flow.svg)）
+- [树莓派 1 Model A+ 无线网卡 AP 模式内核补丁记录](docs/kmod-ap-patch.md)
 
 ## 💬 技术支持与反馈
 
-- 安装、使用中遇到问题，请在本仓库的 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 留言，并附上：树莓派型号与系统版本（`uname -m && cat /etc/os-release | head -2`）、`systemctl status wanke-remote --no-pager` 的输出、以及网页上操作的现象。
+- 安装、使用中遇到问题，请在本仓库的 [Issues](https://github.com/RealOuO/wanke-remote-app/issues) 留言，并附上：树莓派型号与系统版本（`uname -m && cat /etc/os-release | head -2`）、`systemctl status kelin-remote --no-pager` 的输出、以及网页上操作的现象。
 - 本仓库仅用于发布文档与安装包；源代码与实现细节不公开，请勿通过 Issues 索要源码或协议细节。
-- 安装包内置的 `sendiq` 二进制来自开源项目 [rpitx](https://github.com/F5OEO/rpitx)（GPLv3），许可证原文会随包安装到 `/usr/share/doc/wanke-remote/LICENCE.rpitx`。
+- 安装包内置的 `sendiq` 二进制来自开源项目 [rpitx](https://github.com/F5OEO/rpitx)（GPLv3），许可证原文会随包安装到 `/usr/share/doc/kelin-remote/LICENCE.rpitx`。

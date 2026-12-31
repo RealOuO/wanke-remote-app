@@ -1,3 +1,30 @@
+## 可邻（Kelin）开关 无线开关发射台 v3.0.0
+
+**全量更名版本**：技术标识从 `wanke` 统一改为 `kelin`，与「可邻（Kelin）开关」品牌对齐。功能与 v2.8.7 一致。
+
+- **安装包与命令**：包名 `kelin-remote`；服务 `kelin-remote.service` / `kelin-provision.service`；命令 `kelin-trigger` / `kelin-provision` / `kelin-update`；
+- **路径与用户**：`/opt/kelin-remote`、`/etc/kelin-remote.conf`、`/etc/kelin-remote.token`、`/etc/kelin-provision.conf`、`/var/lib/kelin-remote`、`/var/lib/kelin-provision`、系统用户 `kelin`、环境变量 `KELIN_*`；
+- **配网标识**：热点 `Kelin-XXXX`（默认密码 `kelin1234`）、固定域名 `kelin.local`、NetworkManager 连接 `kelin-wifi` / `kelin-ap`、dnsmasq 配置 `kelin-portal.conf`、NetworkManager drop-in `10-kelin-restart.conf`；
+- **自动迁移**：从 v2.8.x 安装本版时，安装脚本会自动迁移开关库与升级备份、快捷触发令牌、配置文件里的自定义项、已存 WiFi 连接名（`wanke-wifi` → `kelin-wifi`）、avahi 原配置备份，并清理旧服务、旧文件与旧用户 `wanke`；
+- **从 v2.8.x 升级需手动安装一次**：包名已变，旧版网页「一键升级」只认旧包名，无法跨包名安装；请按下面命令手动装一次本版，之后版本的网页一键升级恢复正常；
+- **保持不变**：GitHub 仓库名 `RealOuO/wanke-remote-app`（公开）与 `RealOuO/wanke-remote`（源码）不变。
+
+### 升级
+
+已装 v2.8.x 的设备先手动安装一次 v3.0.0（之后可用网页一键升级）：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./kelin-remote_3.0.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.0.0-1_arm64.deb   # 64 位系统（arm64）
+```
+
+> 装完后配网热点变为 `Kelin-XXXX`、默认密码 `kelin1234`、控制台地址变为 `http://kelin.local:8080/`。
+
+---
+
 ## 可邻（Kelin）开关 无线开关发射台 v2.8.7
 
 加强**网络守护**：NetworkManager 挂掉或卡住时，设备能自己恢复。

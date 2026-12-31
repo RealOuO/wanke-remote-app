@@ -1,5 +1,15 @@
 # 更新日志
 
+## v3.0.0 (2026-12-31) · 全量更名 kelin（包名 / 服务 / 路径 / 用户 / 热点 / 域名）
+
+- **全量更名**：技术标识从 `wanke` 统一改为 `kelin`，与「可邻（Kelin）开关」品牌对齐；功能与 v2.8.7 一致。
+- **包与命令**：`wanke-remote` → `kelin-remote`；`wanke-trigger` / `wanke-txapp` / `wanke-update` / `wanke-provision` → `kelin-*`；服务 `kelin-remote.service` / `kelin-provision.service`。
+- **路径与用户**：`/opt/kelin-remote`、`/etc/kelin-remote.conf`、`/etc/kelin-remote.token`、`/etc/kelin-provision.conf`、`/var/lib/kelin-remote`、`/var/lib/kelin-provision`、`/run/kelin-*`、用户/组 `kelin`、环境变量 `KELIN_*`、sudoers `/etc/sudoers.d/kelin-remote`、NM drop-in `10-kelin-restart.conf`、dnsmasq 配置 `kelin-portal.conf`。
+- **配网与访问**：热点 `Kelin-XXXX`、默认密码 `kelin1234`、固定域名 `kelin.local`；NetworkManager 连接 `kelin-wifi` / `kelin-ap`。
+- **旧版自动迁移**：`kelin-remote` 声明 `Conflicts` / `Replaces: wanke-remote`；postinst 自动迁移数据目录、令牌、配置文件自定义项、WiFi 连接名、avahi 备份并清理旧服务/旧文件/旧用户 `wanke`。
+- **升级注意**：旧版网页一键升级只认 `wanke-remote_` 前缀的安装包，跨包名无法自动升级，v2.8.x 需手动安装一次 v3.0.0，之后网页一键升级恢复正常；GitHub 仓库名保持不变。
+- **验证**：两台设备真机安装迁移后核对服务、数据、令牌、配置、连接名与网页控制台。
+
 ## v2.8.7 (2026-12-31) · 网络守护三层加固（NetworkManager 自愈与看门狗）
 
 - **问题**：配网与联网都依赖 NetworkManager（`nmcli`）。它崩了有 systemd 兜底，但如果是**进程卡死**（活着但不响应）或被 `systemctl stop` 停掉（`Restart=on-failure` 不拉起），守护进程只会一直重试 `nmcli` 并失败，设备既没网也没热点，且自己救不回来。
