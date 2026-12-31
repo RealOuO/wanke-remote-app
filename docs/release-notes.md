@@ -1,3 +1,26 @@
+## 可邻（Kelin）开关 无线开关发射台 v2.8.7
+
+加强**网络守护**：NetworkManager 挂掉或卡住时，设备能自己恢复。
+
+- **守护主动救 NM**：配网守护每 15 秒检查一次 `nmcli` 是否响应，连续 45 秒无响应（NM 卡死 / 被停掉没人拉起）时自动 `systemctl restart NetworkManager`（两次重启至少间隔 2 分钟）；
+- **NM 退出即拉起**：新增 systemd drop-in，把 NetworkManager 的 `Restart=on-failure` 改为 `Restart=always`（覆盖以退出码 0 退出的情况，不主动重启当前 NM，不打断网络）；
+- **守护自身看门狗**：`wanke-provision.service` 增加 `WatchdogSec=180`，主循环每 0.5 秒发心跳，假死超过 3 分钟由 systemd 杀掉重新拉起；
+- **验证**：模拟测试全套通过，新增单元测试覆盖 NM 无响应 → 45 秒后自动重启、冷却防抖、恢复清零、再次挂掉可再重启；两台设备升级后核对 `WatchdogUSec=3min`、`Restart=always` 与 drop-in 文件。
+
+### 升级
+
+已装 v2.8.6 的设备直接网页「设置 → 关于 → 检查更新 → 升级」即可。手动安装：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.8.7-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.7-1_arm64.deb   # 64 位系统（arm64）
+```
+
+---
+
 ## 可邻（Kelin）开关 无线开关发射台 v2.8.6
 
 修正 **WiFi 总开关被关闭后配网热点起不来** 的问题。

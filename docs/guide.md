@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.6/wanke-remote_2.8.6-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.7/wanke-remote_2.8.7-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.6/wanke-remote_2.8.6-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.7/wanke-remote_2.8.7-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.6/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.7/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.8.6-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.8.6-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.8.7-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.7-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -344,6 +344,7 @@ sudo systemctl restart wanke-provision
 - 热点与扫描都按 **2.4GHz** 设计（树莓派 1 Model A+ 的无线网卡仅支持 2.4GHz；5GHz 网络在列表中会标为不支持）；
 - 配网页地址固定为 `http://192.168.4.1`，只在热点开启期间可用；正常联网后配网页监听关闭；
 - 依赖 NetworkManager（`nmcli`）与 `dnsmasq-base`（Raspberry Pi OS Bookworm 默认已有；缺失时 `sudo apt install network-manager dnsmasq-base` 后 `sudo systemctl restart wanke-provision`）；
+- 网络守护兜底：NetworkManager 异常退出会被 systemd 自动拉起（drop-in `Restart=always`）；`nmcli` 连续 45 秒无响应（NM 卡死或被手动停掉）时守护会自动 `systemctl restart NetworkManager`（至少间隔 2 分钟）；配网守护自身带 180 秒 systemd 看门狗，假死会被重启；
 - 一直停在热点且看不到家里 WiFi：确认路由器开了 2.4GHz、热点离路由器不要太远；也可以点「手动输入」直接填 WiFi 名称（隐藏网络可用）；
 - 配网服务日志：`journalctl -u wanke-provision -n 100 --no-pager`；状态查看 `sudo wanke-provision status`；重启 / 停止：`sudo systemctl restart wanke-provision` / `sudo systemctl stop wanke-provision`；如需退出热点立刻切回原 WiFi：`sudo wanke-provision exit-ap`；
 - 树莓派 1 Model A+ 的 RTL8188EU 无线网卡 AP 模式补丁随 32 位安装包提供（内核 `6.12.119+rpt-rpi-v6`），安装时自动处理并锁定内核，重启后生效；

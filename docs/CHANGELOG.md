@@ -1,5 +1,13 @@
 # 更新日志
 
+## v2.8.7 (2026-12-31) · 网络守护三层加固（NetworkManager 自愈与看门狗）
+
+- **问题**：配网与联网都依赖 NetworkManager（`nmcli`）。它崩了有 systemd 兜底，但如果是**进程卡死**（活着但不响应）或被 `systemctl stop` 停掉（`Restart=on-failure` 不拉起），守护进程只会一直重试 `nmcli` 并失败，设备既没网也没热点，且自己救不回来。
+- **加固 1 · 守护主动救 NM**：`wanke_provision.py` 每 15 秒探测一次 `nmcli -t -f RUNNING general status`；连续 45 秒无响应时自动执行 `systemctl restart NetworkManager`（两次重启至少间隔 120 秒防抖）。给 systemd 自带的重启策略留出时间，不会打断正常的连接过程。
+- **加固 2 · NM 退出即拉起**：随包安装 drop-in `/etc/systemd/system/NetworkManager.service.d/10-wanke-restart.conf`，把 NM 的 `Restart=on-failure` 改为 `Restart=always`（覆盖以退出码 0 退出的情况；不主动重启当前 NM，不打断网络）。
+- **加固 3 · 守护自身看门狗**：`wanke-provision.service` 增加 `WatchdogSec=180` / `NotifyAccess=main`，守护主循环每 0.5 秒发心跳；若假死超过 180 秒，由 systemd 杀掉并重启。
+- **验证**：模拟测试全套通过（假 nmcli 增加 `general status`）；新增单元测试覆盖「无响应 → 45 秒后重启一次 → 冷却期内不重复重启 → 恢复后清零 → 再次挂掉且冷却结束后可再重启」；发布后两台设备真机升级并核对 `WatchdogUSec=3min`、`Restart=always` 与 drop-in 文件。
+
 ## v2.8.6 (2026-12-31) · 自动打开被关闭的 WiFi 总开关
 
 - **问题**：WiFi 总开关被关闭时（`nmcli radio wifi off`，NetworkManager 会把该状态持久化到下次开机），无线网卡既不联网也不能起热点；`wanke-provision` 仍每 8 秒重试 `nmcli connection up wanke-ap`，但因无线被禁用而一直失败，设备既没有网络也没有 `Wanke-XXXX` 热点，只能靠屏幕/串口手动执行 `nmcli radio wifi on` 恢复。
