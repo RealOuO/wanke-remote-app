@@ -234,7 +234,7 @@ sudo systemctl restart kelin-provision
 - `packaging/build.sh` — 打包（含 drop-in 安装）
 - `packaging/kmod/` — A+ RTL8188EU AP 补丁（`patch/`、`build-kmod.sh`、`install-kmod`、`README.md`）
 - `public/docs/CHANGELOG.md`、`public/docs/release-notes.md`、`public/docs/guide.md` §5.5 — 文档/更新日志
-- 发布：公开仓库 `RealOuO/kelin-remote-app`（Release v2.8.7：`kelin-remote_2.8.7-1_armhf.deb` / `_arm64.deb`）
+- 发布：公开仓库 `RealOuO/wanke-remote-app`（Release v2.8.7：`kelin-remote_2.8.7-1_armhf.deb` / `_arm64.deb`）
 
 **工作区**
 - `树莓派A+-RTL8188EU-AP模式内核补丁记录.md` / `树莓派A+-RTL8188EU-AP模式内核补丁介绍.html`（浅色 / 深色）— AP 内核补丁文档
