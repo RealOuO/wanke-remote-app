@@ -1,5 +1,12 @@
 # 更新日志
 
+## v2.7.9 (2026-12-31) · 延迟锁定改用独立脚本补做
+
+- 修正 v2.7.8 中延迟锁定命令经 `systemd-run` 传参时转义异常、未能真正锁定内核包的问题：改为生成 `/var/lib/wanke-remote/kmod/hold-pending.sh` 小脚本并在 dpkg 退出后由定时单元执行，完成后记录到 held.list；
+- 直接调用（非 dpkg 期间）时改为一次 `apt-mark hold` 锁定全部候选包，减少耗时；
+- 其余与 v2.7.8 相同（A+ RTL8188EU AP 模式补丁模块随 armhf 包携带，自动安装；arm64 包不含，Pi 4 不受影响）；
+- 建议直接使用 v2.7.9；v2.7.6 – v2.7.8 请跳过。
+
 ## v2.7.8 (2026-12-31) · 内核锁定改为 dpkg 退出后补做
 
 - 修正：安装/升级 wanke-remote 时（dpkg 维护脚本内）`apt-mark hold` 因 dpkg 锁被占用而失败，导致内核包未锁定；现改为失败时交由 dpkg 退出后的定时单元（`systemd-run --on-active=3`，无 systemd 时后台子进程）补做锁定并记录到 held.list；
