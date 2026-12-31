@@ -1,5 +1,12 @@
 # 更新日志
 
+## v3.0.2 (2026-12-31) · 收紧「判定超时 → 切热点」窗口
+
+- **`_pick_autoconnect_wifi()` 按需调用**：超时分支仅在 `prev_conn` 为空时才查询（正常路径在宽限开始时已记录），少一次 nmcli。
+- **`_network_ok()` 复查后移**：移到所有查询之后、紧贴 `_enter_ap_locked()` 动作前。
+- **`_enter_ap_locked(ensure_radio=False)`**：超时路径与「无已存 WiFi」路径传 `ensure_radio=False`（本拍开头已调 `_ensure_radio_on()`），其余调用点保持默认 True。
+- 效果：决策到动作之间的多余 nmcli 调用从 2 次降为 0，窗口从约 1–2 秒缩至单次 nmcli 调用本身（~0.5–1 秒）。
+
 ## v3.0.1 (2026-12-31) · 修复开机慢时过早切配网热点
 
 - **网卡就绪才开始宽限**：`kelin-provision` 的 40 秒等待改为从 `wlan0` 被 NetworkManager 识别后就绪才开始计时（网卡未出现 / unavailable 时不消耗宽限）。

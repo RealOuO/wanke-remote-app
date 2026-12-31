@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.0.1/kelin-remote_3.0.1-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.0.2/kelin-remote_3.0.2-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.0.1/kelin-remote_3.0.1-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.0.2/kelin-remote_3.0.2-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.0.1/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.0.2/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./kelin-remote_3.0.1-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./kelin-remote_3.0.1-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.0.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.0.2-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -360,8 +360,8 @@ v3.0.0 把技术标识也统一改成了 `kelin`：包名 `kelin-remote`，服�
 dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
 
 sudo apt update
-sudo apt install ./kelin-remote_3.0.1-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./kelin-remote_3.0.1-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.0.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.0.2-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装脚本会自动迁移：开关库与升级备份（`/var/lib/wanke-remote` → `/var/lib/kelin-remote`）、快捷触发令牌、配置文件中你改过的设置、已存 WiFi 连接名（`wanke-wifi` → `kelin-wifi`）、avahi 原配置备份；并清理旧服务、旧文件和旧用户 `wanke`。装完后用 `http://kelin.local:8080/` 访问（个别网络不支持 `.local` 时用 `http://<树莓派IP>:8080/`），之后的版本可继续网页一键升级。
