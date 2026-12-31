@@ -1,3 +1,34 @@
+## 万科里享家 无线开关发射台 v2.8.3
+
+本版修正 v2.8.1 引入的 **网页一键升级失败** 问题（`wanke-update` 误用 apt 的 `-o Dpkg::Options::=` 参数导致 `dpkg: error: unknown option -o`），并包含 v2.8.2 的开机自动配网稳健性改进。
+
+- **一键升级恢复**：升级助手改用 `dpkg -i --force-confdef --force-confold`，遇到改过的配置文件保留现场、不弹问询；
+- **已装 v2.8.1 的设备注意**：本机旧的 `wanke-update` 仍是坏的，网页一键升级会提示失败，需要**手动安装一次** v2.8.3（下方命令），装完后后续网页升级恢复正常；
+- **开机自动配网稳健性（v2.8.2）**：没有已存 WiFi 的全新设备，服务启动后几秒内自动开热点并一直等待配置；有已存 WiFi 但连不上时先等约 40 秒（NetworkManager 仍在连接时自动多等一会）；不再把 nmcli 暂时失败当成没有已存 WiFi；热点启动失败重试成功后清除过期错误提示。
+
+### 升级
+
+- v2.8.0 及更早：网页「设置 → 关于 → 检查更新 → 升级到 v2.8.3」即可（若设备手工改过 `/etc/wanke-provision.conf` 或 `/etc/NetworkManager/dnsmasq-shared.d/wanke-portal.conf`，可能因 conffile 冲突失败，失败就用手动方式）；
+- **v2.8.1 / v2.8.2：请手动安装一次**：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+# 32 位系统（armhf）
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.3/wanke-remote_2.8.3-1_armhf.deb
+sudo dpkg -i --force-confdef --force-confold ./wanke-remote_2.8.3-1_armhf.deb
+
+# 64 位系统（arm64）
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.3/wanke-remote_2.8.3-1_arm64.deb
+sudo dpkg -i --force-confdef --force-confold ./wanke-remote_2.8.3-1_arm64.deb
+```
+
+### 文件
+
+- `wanke-remote_2.8.3-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.8.3-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
 ## 万科里享家 无线开关发射台 v2.8.2
 
 修复并加固 **开机自动进入配网热点** 的链路，保证全新设备（或换新路由器后）开箱就能用手机配网：

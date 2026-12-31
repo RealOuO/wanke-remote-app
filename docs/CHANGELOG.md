@@ -1,5 +1,19 @@
 # 更新日志
 
+## v2.8.3 (2026-12-31) · 修正一键升级 dpkg 参数
+
+- **修正 v2.8.1 引入的错误**：`wanke-update` 调用 dpkg 时误用了 apt 专用的 `-o Dpkg::Options::=...` 写法，dpkg 报 `unknown option -o`，导致从 v2.8.1 起网页一键升级安装和回退都失败；现改为 dpkg 原生参数 `dpkg -i --force-confdef --force-confold`（配合 `DEBIAN_FRONTEND=noninteractive`）。
+- **受影响范围**：已装 v2.8.1 的设备，其本地 `wanke-update` 仍是旧版，网页一键升级会失败，需要手动安装一次 v2.8.3（见下）；手动安装后后续一键升级恢复正常。v2.8.0 及更早版本的 `wanke-update` 不含此次改动（没有 conffile 冲突时可正常一键升级到 v2.8.3）。
+- 其余改动同 v2.8.2（开机自动配网稳健性）。
+
+手动安装一次（SSH 到树莓派执行）：
+
+```bash
+dpkg --print-architecture   # 输出 armhf 或 arm64
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.3/wanke-remote_2.8.3-1_armhf.deb   # 32 位系统；64 位换成 arm64
+sudo dpkg -i --force-confdef --force-confold ./wanke-remote_2.8.3-1_armhf.deb
+```
+
 ## v2.8.2 (2026-12-31) · 开机自动配网稳健性
 
 - **全新设备开机自动开热点**：没有任何已保存的 WiFi 时，服务启动后的第一次检查（几秒内）就会直接开热点 `Wanke-XXXX` 并一直等待配置，无需先联网；已保存的 WiFi 连不上时仍先给 `BOOT_WAIT`（默认 40 秒）再开热点；
