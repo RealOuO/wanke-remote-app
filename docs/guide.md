@@ -1,6 +1,6 @@
 # 使用说明
 
-本文面向拿到树莓派和安装包、准备把「万科里享家」无线开关搬进网页的最终用户。
+本文面向拿到树莓派和安装包、准备把「可邻（Kelin）开关」无线开关搬进网页的最终用户。
 不需要编程基础，按步骤复制命令即可。
 
 > 每个页面的区域、按钮与交互细节见 [pages.md](pages.md)。
@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.4/wanke-remote_2.8.4-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.5/wanke-remote_2.8.5-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.4/wanke-remote_2.8.4-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.5/wanke-remote_2.8.5-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.4/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.5/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.8.4-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.8.4-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.8.5-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.5-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -148,7 +148,7 @@ http://wanke.local:8080/
 
 ### 3.4 添加到主屏幕（PWA）
 
-用手机浏览器打开控制台后，在浏览器菜单里选「添加到主屏幕」（iPhone Safari 在分享菜单中），桌面会出现「万科里享家」应用图标，之后点图标打开，像 App 一样使用。iPhone Safari 可直接以独立窗口运行；安卓浏览器在局域网 `http://` 下可能只创建桌面快捷方式。页面始终联网读取最新内容，升级后刷新即可看到新版。
+用手机浏览器打开控制台后，在浏览器菜单里选「添加到主屏幕」（iPhone Safari 在分享菜单中），桌面会出现「可邻（Kelin）开关」应用图标，之后点图标打开，像 App 一样使用。iPhone Safari 可直接以独立窗口运行；安卓浏览器在局域网 `http://` 下可能只创建桌面快捷方式。页面始终联网读取最新内容，升级后刷新即可看到新版。
 
 ---
 
