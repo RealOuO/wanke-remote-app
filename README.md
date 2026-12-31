@@ -59,8 +59,8 @@
 
 | 情况 | 怎么进入 | 什么时候开始 |
 |---|---|---|
-| 全新设备（没有任何已保存的 WiFi） | 自动 | 开机约 40 秒后开热点并一直等待 |
-| 已保存的 WiFi 连不上（换路由器 / 改密码 / 路由器没开） | 自动 | 开机先尝试连接约 40 秒，仍失败才开热点 |
+| 全新设备（没有任何已保存的 WiFi） | 自动 | 服务启动后立即开热点（几秒内），一直等待配置 |
+| 已保存的 WiFi 连不上（换路由器 / 改密码 / 路由器没开） | 自动 | 开机先尝试连接约 40 秒（NetworkManager 仍在连时自动多等一会），仍失败才开热点 |
 | 设备已联网，想主动换 WiFi | 网页「设置 → 网络」→ 点「切换 WiFi」→ 确定 | 立即（当前网络会断约 1 分钟） |
 | 配网失败 | 自动 | 几秒后重新开热点，配网页显示失败原因 |
 
@@ -179,8 +179,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.8.1-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.8.1-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.8.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.2-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。

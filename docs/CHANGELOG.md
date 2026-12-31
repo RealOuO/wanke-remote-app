@@ -1,5 +1,14 @@
 # 更新日志
 
+## v2.8.2 (2026-12-31) · 开机自动配网稳健性
+
+- **全新设备开机自动开热点**：没有任何已保存的 WiFi 时，服务启动后的第一次检查（几秒内）就会直接开热点 `Wanke-XXXX` 并一直等待配置，无需先联网；已保存的 WiFi 连不上时仍先给 `BOOT_WAIT`（默认 40 秒）再开热点；
+- **不再把 nmcli 暂时失败当成「没有已存 WiFi」**：开机早期查询已存 WiFi 失败时不再直接抢开热点，而是稍后重试；
+- **连接中自动延长宽限期**：`BOOT_WAIT` 到期时若 NetworkManager 仍在连接已存 WiFi（状态 `connecting`），每次自动再延 10 秒、最多 3 次，避免慢设备刚连上就被热点打断；
+- **热点名后缀在网卡就绪后再取**：开机早期无线网卡尚未被驱动创建时先等待（最多 25 秒），确保用网卡 MAC 后 4 位生成热点名，而不是退回到主机名；
+- **修复重试成功后残留错误提示**：热点首次启动失败、重试成功后会清除「热点启动失败，正在重试…」，设置页不再显示过期错误；
+- 文档修正：全新设备为「服务启动后立即开热点」，宽限期到期仍在连接时会自动延长。
+
 ## v2.8.1 (2026-12-31) · 网页一键升级修复（conffile 冲突）
 
 - **修正网页一键升级失败**：`wanke-update` 调用 `dpkg -i` 时未指定 conffile 冲突处理策略，部署上已有同名但内容不同的配置文件（例如手工创建/改过的 `/etc/NetworkManager/dnsmasq-shared.d/wanke-portal.conf` 或 `/etc/wanke-provision.conf`）时，dpkg 试图交互询问却读不到 stdin，直接报 `end of file on stdin at conffile prompt` 导致安装失败并回退；现统一加上 `--force-confdef --force-confold` 与 `DEBIAN_FRONTEND=noninteractive`（保留现场已有配置，不弹问询），主安装与回退调用都生效；

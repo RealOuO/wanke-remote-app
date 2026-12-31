@@ -1,3 +1,32 @@
+## 万科里享家 无线开关发射台 v2.8.2
+
+修复并加固 **开机自动进入配网热点** 的链路，保证全新设备（或换新路由器后）开箱就能用手机配网：
+
+- **没有已存 WiFi 的全新设备**：服务启动后几秒内自动开热点 `Wanke-XXXX` 并一直等待配置；有已存 WiFi 但连不上时，先尝试连接约 40 秒（NetworkManager 仍在连接时会自动多等一会）再开热点；
+- **不再误判**：开机早期 `nmcli` 暂时不可用时不会把「查不到」当成「没有已存 WiFi」而抢开热点；
+- **慢设备也能连上**：宽限期到期时若无线网卡仍在连接已存 WiFi，自动延长（每次 10 秒、最多 3 次）；
+- **热点名后缀正确**：开机早期网卡还没出现时先等它就绪，再取 MAC 后 4 位生成热点名；
+- **修复残留错误**：热点启动失败后重试成功会清除「热点启动失败，正在重试…」提示；
+- 其余功能与 v2.8.1 相同。
+
+### 升级
+
+已装 v2.8.0 / v2.8.1 的设备直接在网页「设置 → 关于 → 检查更新 → 升级到 v2.8.2」即可；也可命令行安装：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.8.2-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.2-1_arm64.deb   # 64 位系统（arm64）
+```
+
+### 文件
+
+- `wanke-remote_2.8.2-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.8.2-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
 ## 万科里享家 无线开关发射台 v2.8.1
 
 修复 v2.8.0 的**网页一键升级**在部分设备上失败的问题：如果设备上已有与安装包内容不同的同名配置文件（例如手工创建或改过的 `/etc/wanke-provision.conf`、`/etc/NetworkManager/dnsmasq-shared.d/wanke-portal.conf`），dpkg 会停在配置文件问询上，无人值守升级读不到输入而失败（`end of file on stdin at conffile prompt`）并回退。
