@@ -1,3 +1,28 @@
+## 万科里享家 无线开关发射台 v2.8.1
+
+修复 v2.8.0 的**网页一键升级**在部分设备上失败的问题：如果设备上已有与安装包内容不同的同名配置文件（例如手工创建或改过的 `/etc/wanke-provision.conf`、`/etc/NetworkManager/dnsmasq-shared.d/wanke-portal.conf`），dpkg 会停在配置文件问询上，无人值守升级读不到输入而失败（`end of file on stdin at conffile prompt`）并回退。
+
+- 升级助手 `wanke-update` 现在以非交互模式运行 `dpkg -i --force-confdef --force-confold`，保留设备上现有的配置文件，不再询问；
+- 除上述修复外，功能与 v2.8.0 完全一致（WiFi 热点配网、设置页「网络」卡片等）。
+
+### 升级
+
+已装 v2.8.0 的设备直接在网页「设置 → 关于 → 检查更新 → 升级到 v2.8.1」即可；如果 v2.8.0 网页升级失败，网页仍停在 v2.7.x 也可以再次点一键升级到 v2.8.1。也可命令行安装：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.8.1-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.1-1_arm64.deb   # 64 位系统（arm64）
+```
+
+### 文件
+
+- `wanke-remote_2.8.1-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.8.1-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
 ## 万科里享家 无线开关发射台 v2.8.0
 
 本版新增 **WiFi 热点配网**：树莓派没有网络可用（或连不上已保存的 WiFi）时，会自动开一个配网热点，用手机就能配置家里的 WiFi，不再需要网线或提前改 SD 卡里的配置。

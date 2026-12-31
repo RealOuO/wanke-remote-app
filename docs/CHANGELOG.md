@@ -1,5 +1,11 @@
 # 更新日志
 
+## v2.8.1 (2026-12-31) · 网页一键升级修复（conffile 冲突）
+
+- **修正网页一键升级失败**：`wanke-update` 调用 `dpkg -i` 时未指定 conffile 冲突处理策略，部署上已有同名但内容不同的配置文件（例如手工创建/改过的 `/etc/NetworkManager/dnsmasq-shared.d/wanke-portal.conf` 或 `/etc/wanke-provision.conf`）时，dpkg 试图交互询问却读不到 stdin，直接报 `end of file on stdin at conffile prompt` 导致安装失败并回退；现统一加上 `--force-confdef --force-confold` 与 `DEBIAN_FRONTEND=noninteractive`（保留现场已有配置，不弹问询），主安装与回退调用都生效；
+- 其余功能与 v2.8.0 相同（WiFi 热点配网）。
+- **建议**：v2.8.0 如因上述原因一键升级失败，请升级到 v2.8.1（网页一键升级或命令行 `apt install ./wanke-remote_2.8.1-1_*.deb` 均可）。
+
 ## v2.8.0 (2026-12-31) · WiFi 热点配网
 
 - **配网热点**：没有网络可用且没有已存 WiFi 时自动开启热点 `Wanke-XXXX`（WPA2，默认密码 `wanke1234`，网关 192.168.4.1）；也可在「设置 → 网络」点「切换 WiFi」主动进入（10 分钟无人配置自动切回原 WiFi）；
