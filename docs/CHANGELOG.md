@@ -1,5 +1,16 @@
 # 更新日志
 
+## v2.8.0 (2026-12-31) · WiFi 热点配网
+
+- **配网热点**：没有网络可用且没有已存 WiFi 时自动开启热点 `Wanke-XXXX`（WPA2，默认密码 `wanke1234`，网关 192.168.4.1）；也可在「设置 → 网络」点「切换 WiFi」主动进入（10 分钟无人配置自动切回原 WiFi）；
+- **强制门户配网页**：dnsmasq 通配 DNS 把域名解析到 192.168.4.1，各平台探测地址（`generate_204` / `hotspot-detect.html` / `connecttest.txt` 等）302 跳转到配网页，并下发 DHCP option 114；页面列出附近 WiFi（2.4GHz 优先、5GHz 标记不支持、支持手动输入隐藏网络）；
+- **提交与回退**：选网络 + 输密码后新建 `wanke-wifi` 连接并切换；成功则关闭热点、其它 WiFi 配置改为手动；失败（密码错 / 找不到 / 未拿到 IP / 超时）自动回到热点并显示中文原因，可重试；
+- **独立守护进程** `wanke-provision.service`（root，仅标准库，与主程序互不影响）；热点限 2.4GHz、信道 6；A+ 单核上节流 nmcli 调用并复用热点配置；
+- **设置页「网络」卡片**：当前 WiFi / 本机地址 / 信号 / 配网热点名；一键「切换 WiFi」（`/api/network`、`/api/network/setup`，sudoers 只放行 `wanke-provision enter-ap`）；
+- **包内新增**：`/opt/wanke-provision/{wanke_provision.py,portal.html}`、`/usr/local/sbin/wanke-provision`、`/usr/lib/systemd/system/wanke-provision.service`、`/etc/wanke-provision.conf`、`/etc/NetworkManager/dnsmasq-shared.d/wanke-portal.conf`；
+- **依赖**：`nmcli`（NetworkManager）与 `dnsmasq-base`（Raspberry Pi OS 默认自带，缺失时安装脚本提示，不影响主程序）；
+- 其余功能与 v2.7.9 相同。
+
 ## v2.7.9 (2026-12-31) · 延迟锁定改用独立脚本补做
 
 - 修正 v2.7.8 中延迟锁定命令经 `systemd-run` 传参时转义异常、未能真正锁定内核包的问题：改为生成 `/var/lib/wanke-remote/kmod/hold-pending.sh` 小脚本并在 dpkg 退出后由定时单元执行，完成后记录到 held.list；

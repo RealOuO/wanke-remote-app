@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.7.9/wanke-remote_2.7.9-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.0/wanke-remote_2.8.0-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.7.9/wanke-remote_2.7.9-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.0/wanke-remote_2.8.0-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.7.9/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v2.8.0/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./wanke-remote_2.7.9-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./wanke-remote_2.7.9-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./wanke-remote_2.8.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.0-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -139,6 +139,7 @@ http://wanke.local:8080/
 ### 3.3 「设置」
 
 - **运行状态**：服务在线状态、版本号与监听端口；
+- **网络**：当前 WiFi、本机地址、信号强度与配网热点名；点「切换 WiFi」可开启配网热点，用手机给它换 WiFi（详见 §5.5）；
 - **快捷触发**：选择面板与按键，生成带令牌的触发链接并一键复制，可填进快捷指令或自动化（详见 §5.4）；
 - **配置备份**：导出开关库为 JSON / 导入 JSON（相同配置覆盖，适合换机迁移；导出文件不含内部编码）；
 - **最近发射**：本浏览器最近 12 次发射记录（仅保存在当前浏览器本地，可在设置页清空）；
@@ -240,6 +241,30 @@ wanke-trigger 厨房 1                 # 触发一次
 wanke-trigger url 厨房 1             # 打印对应的快捷触发链接
 wanke-trigger --url http://<树莓派IP>:8080 --token <令牌> 厨房 1   # 从局域网其它电脑调用
 ```
+
+### 5.5 WiFi 配网（换路由器 / 首次联网）
+
+树莓派没有网络可用、也连不上已保存的 WiFi 时，会自动开一个配网热点，用手机就能给它配置 WiFi：
+
+1. 手机 Wi-Fi 列表里找到并连接 **`Wanke-XXXX`**（XXXX 是网卡 MAC 后 4 位，例如 `Wanke-9349`），密码默认 **`wanke1234`**；
+2. 连上后手机一般会自动弹出配网页；没有弹出就用浏览器打开 **`http://192.168.4.1`**；
+3. 在列表里选择家里的 WiFi（只支持 2.4GHz），输入密码，点「连接」；
+4. 设备随即切换去连家里 WiFi（约 10–20 秒，期间热点会消失）：成功即退出配网；失败会在几秒后自动重新开热点，配网页上会提示原因（密码错误、找不到 WiFi、没拿到 IP 等），可直接重试。
+
+**已有设备换 WiFi / 改密码**：打开控制台 →「设置 → 网络」→ 点「切换 WiFi」，设备会开启配网热点（热点名与密码同上），按上面步骤操作即可。10 分钟内没人配置会自动切回原来的 WiFi，不用担心把自己锁在外面。配网成功后旧的 WiFi 记为手动连接，以后自动连接新配置的 WiFi。
+
+**首次使用**：烧好系统、装好安装包后，若没有任何已保存的 WiFi，开机约 1 分钟内会自动进入配网热点并一直等待配置。
+
+说明与排错：
+
+- 热点与扫描都按 **2.4GHz** 设计（树莓派 1 Model A+ 的无线网卡仅支持 2.4GHz；5GHz 网络在列表中会标为不支持）；
+- 修改热点名 / 热点密码 / 自动切回时间等：`sudo nano /etc/wanke-provision.conf`，保存后 `sudo systemctl restart wanke-provision`（升级时保留修改）；
+- 配网页地址固定为 `http://192.168.4.1`，只在热点开启期间可用；正常联网后配网页端口关闭；
+- 依赖 NetworkManager（`nmcli`）与 `dnsmasq-base`（Raspberry Pi OS Bookworm 默认已有；缺失时执行 `sudo apt install network-manager dnsmasq-base` 后 `sudo systemctl restart wanke-provision`）；
+- 一直停在热点且看不到家里 WiFi：确认路由器开了 2.4GHz、热点离路由器不要太远；也可以点「手动输入」直接填 WiFi 名称（隐藏网络可用）；
+- 配网服务日志：`journalctl -u wanke-provision -n 100 --no-pager`；重启 / 停止：`sudo systemctl restart wanke-provision` / `sudo systemctl stop wanke-provision`；
+- 树莓派 1 Model A+ 的 RTL8188EU 无线网卡 AP 模式补丁随 32 位安装包提供（内核 `6.12.119+rpt-rpi-v6`），安装时自动处理并锁定内核，重启后生效；
+- 配网过程中不要断电；若失败，设备会自动回到热点或原 WiFi。
 
 ---
 

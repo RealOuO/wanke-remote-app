@@ -1,3 +1,35 @@
+## 万科里享家 无线开关发射台 v2.8.0
+
+本版新增 **WiFi 热点配网**：树莓派没有网络可用（或连不上已保存的 WiFi）时，会自动开一个配网热点，用手机就能配置家里的 WiFi，不再需要网线或提前改 SD 卡里的配置。
+
+- **自动 / 手动进入配网**：没有已存 WiFi 时开机约 1 分钟内自动开热点；有已存 WiFi 但连不上时会先等 40 秒再开；已有设备换路由器 / 改密码，在网页「设置 → 网络」点「切换 WiFi」即可开启（10 分钟内没人配置会自动切回原 WiFi，不会把自己锁在外面）。
+- **手机连热点即配网**：热点名 `Wanke-XXXX`（XXXX 为无线网卡 MAC 后 4 位），默认密码 `wanke1234`；手机连上后一般会自动弹出配网页，没有弹出就用浏览器打开 `http://192.168.4.1`。页面会列出附近 WiFi，选家里的 2.4GHz WiFi、输密码、点「连接」即可。
+- **失败自动回退**：密码错误、找不到 WiFi、没拿到 IP、超时等原因都会在配网页上提示，热点会在几秒后自动恢复，可当场重试；成功后设备切到新 WiFi 并关闭热点，以后自动连接新配置的网络。
+- **支持范围**：树莓派 4 与树莓派 1 Model A+（armhf 包内置的 RTL8188EU AP 模式驱动补丁）均已实机验证；仅支持 2.4GHz WiFi（5GHz 网络在列表中会标为不支持）。
+- **设置页「网络」卡片**：显示当前 WiFi、本机地址、信号强度与配网热点名，并提供「切换 WiFi」按钮和操作步骤。
+
+### 升级
+
+已装 v2.7.2 及以上版本的设备可直接在网页「设置 → 关于 → 检查更新 → 升级到 v2.8.0」完成，无需命令行（升级后配网服务随包自动启用）。更早版本请手动安装一次：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.8.0-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.0-1_arm64.deb   # 64 位系统（arm64）
+```
+
+> 配网依赖系统的 NetworkManager 与 dnsmasq（Raspberry Pi OS Bookworm 默认已带）；如果 `journalctl -u wanke-provision` 提示缺少组件，执行 `sudo apt install network-manager dnsmasq-base` 后 `sudo systemctl restart wanke-provision`。
+
+### 文件
+
+- `wanke-remote_2.8.0-1_armhf.deb` — 安装包（32 位系统 / armhf）
+- `wanke-remote_2.8.0-1_arm64.deb` — 安装包（64 位系统 / arm64）
+- `SHA256SUMS` — 校验值
+
+---
+
 ## 万科里享家 无线开关发射台 v2.7.9
 
 本版修正 A+ 无线驱动补丁的「内核版本锁定」：在 dpkg 安装/升级期间无法直接调用 `apt-mark hold`，之前延迟执行的命令又因转义问题没有真正生效；现改为生成独立小脚本，在 dpkg 退出后由 systemd 定时单元执行锁定，并在完成后记录。其余不变：树莓派 1 Model A+ 的 RTL8188EU 无线网卡 AP 模式补丁内核模块随 32 位安装包携带，安装或升级时自动检测内核并装入（重启后生效，免手工编译）；Pi 4（arm64 包）不受影响。建议直接使用本版，v2.7.6 – v2.7.8 请跳过。
