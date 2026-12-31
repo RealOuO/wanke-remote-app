@@ -1,3 +1,25 @@
+## 可邻（Kelin）开关 无线开关发射台 v2.8.6
+
+修正 **WiFi 总开关被关闭后配网热点起不来** 的问题。
+
+- **问题**：当 WiFi 总开关处于关闭状态（例如误执行过 `nmcli radio wifi off`，该状态会持久化、重启也不会恢复）时，无线网卡既连不上 WiFi 也发不出热点；配网守护进程一直重试开热点失败但不会去打开总开关，设备表现为「没网、也没热点」；
+- **修复**：守护进程在启动时、检测到无网络时、以及每次开启热点前都会检查 `nmcli radio wifi`，发现为 `disabled` 就自动执行 `rfkill unblock wifi` + `nmcli radio wifi on` 再继续；运行中总开关被关也会自动打开并连回已存 WiFi；
+- **验证**：模拟测试新增「总开关关闭的新设备」和「运行中总开关被关」两例全部通过；A+ 真机执行 `nmcli radio wifi on` 后热点 `Wanke-9349` 立即出现。
+
+### 升级
+
+已装 v2.8.5 的设备直接网页「设置 → 关于 → 检查更新 → 升级」即可。手动安装：
+
+```bash
+dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
+
+sudo apt update
+sudo apt install ./wanke-remote_2.8.6-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./wanke-remote_2.8.6-1_arm64.deb   # 64 位系统（arm64）
+```
+
+---
+
 ## 可邻（Kelin）开关 无线开关发射台 v2.8.5
 
 更名版本：界面、配网页、安装包描述与文档中的旧名称统一替换为 **可邻（Kelin）开关**。

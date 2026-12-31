@@ -1,5 +1,11 @@
 # 更新日志
 
+## v2.8.6 (2026-12-31) · 自动打开被关闭的 WiFi 总开关
+
+- **问题**：WiFi 总开关被关闭时（`nmcli radio wifi off`，NetworkManager 会把该状态持久化到下次开机），无线网卡既不联网也不能起热点；`wanke-provision` 仍每 8 秒重试 `nmcli connection up wanke-ap`，但因无线被禁用而一直失败，设备既没有网络也没有 `Wanke-XXXX` 热点，只能靠屏幕/串口手动执行 `nmcli radio wifi on` 恢复。
+- **修复**：守护进程在**启动时、检测到无网络时、每次开启热点前**都会检查 `nmcli radio wifi`，若为 `disabled` 则自动执行 `rfkill unblock wifi` + `nmcli radio wifi on` 后继续；运行中总开关被关掉也会自动打开并连回已存 WiFi。
+- **验证**：模拟测试新增两例（未联网设备 + 总开关关闭 → 自动打开并开热点；运行中总开关被关 → 自动打开并连回已存 WiFi）全部通过；A+ 真机实测 `nmcli radio wifi on` 后热点 `Wanke-9349` 立即出现。
+
 ## v2.8.5 (2026-12-31) · 更名「可邻（Kelin）开关」
 
 - **品牌更名**：界面、配网页、文档、安装包描述中的旧名称全部替换为 **可邻（Kelin）开关**（不再出现原楼盘名）。
