@@ -13,6 +13,25 @@
 
 > **本仓库只包含使用文档和发布在 [Releases](https://github.com/RealOuO/wanke-remote-app/releases) 里的安装包，不包含源代码与协议 / 编码实现细节。**
 
+## ⚡ 30 秒上手
+
+```bash
+dpkg --print-architecture   # armhf = 32 位系统，arm64 = 64 位系统
+# 到 Releases 下载对应架构的 .deb 后：
+sudo apt update && sudo apt install ./kelin-remote_3.1.1-1_armhf.deb   # 32 位
+sudo apt update && sudo apt install ./kelin-remote_3.1.1-1_arm64.deb   # 64 位
+```
+
+装完在手机 / 电脑打开 `http://kelin.local:8080/` →「添加开关」按实体拨码配置 → 试发并保存。完整步骤见 [使用说明](docs/guide.md)，每个页面的按钮与提示见 [页面功能介绍](docs/pages.md)。
+
+## 🎯 适合谁
+
+| 适合 | 不适合 |
+|---|---|
+| 家里装的是**可邻（Kelin）868MHz 单键 / 双键无线开关** | 其他品牌或频段的无线开关（编码不同，不兼容） |
+| 手边有闲置树莓派（Pi 4 / Pi 3 / Zero 2 W / 1 A+）和一根约 8.6cm 导线 | 不想碰硬件、想要开箱即用的整套智能家居 |
+| 希望**不换墙面面板、不改线路**，在手机 / 电脑 / 快捷指令里点灯 | 需要外网远程控制、语音助手深度联动或云端账号 |
+
 ## ✨ 功能特性
 
 - **全屋开关一个入口**：首页按面板展示所有开关，点按键即发射；单键 / 双键面板都支持。
