@@ -1,5 +1,12 @@
 # 更新日志
 
+## v3.1.2 (2027-01-02) · 发布包改为单条虚拟示例开关库
+
+- **发布包示例开关库**：新增 `packaging/switches.sample.json`（1 条虚拟示例：示例开关 / 示例按键，拨码 `101010101010101010000000`），`packaging/build.sh` 改用该文件写入 `/opt/kelin-remote/switches.default.json`；`txapp/switches.json` 的家庭测试库仅留在源码仓库，不再进入安装包。`postinst` 首次安装写入逻辑不变（已有 `switches.json` 不覆盖）。
+- **前端默认地址**：`txapp/index.html` 的硬编码 13 位地址改为虚拟值 `1010101010101`；`openAdd()` 在已有开关库时优先沿用第一个已保存面板的地址前缀。
+- **文档**：私有 README / packaging README 与公开 README / guide / pages 同步示例开关库与地址核对说明；当前版本安装示例更新到 3.1.2。
+- **验证**：暂存构建核对 `switches.default.json` 仅 1 条示例且安装包内不含家庭拨码；Playwright 验证空库默认虚拟地址、有已保存面板时沿用其地址；Pi 4 真机核对；公开仓库旧版本安装包撤下。
+
 ## v3.1.1 (2027-01-01) · 控制台交互修复
 
 - **N1 / N2 拨码固定单行**：`.n-grid` 改为 `repeat(auto-fit, minmax(min(222px,100%),1fr))`，`.n-grid .bits` 设 `flex-wrap:nowrap`；中等宽度（约 901–1250px）下不再把 4 个拨码折成两行，窄容器下两张卡自动单列上下排。
