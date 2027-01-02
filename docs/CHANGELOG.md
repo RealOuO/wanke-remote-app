@@ -10,7 +10,7 @@
 - **省电**：`_connect_worker_inner` 新建 `kelin-wifi` 时加 `802-11-wireless.powersave=2`（两台设备现有连接也已 `nmcli connection modify` 生效）。
 - **文档**：`public/docs/provisioning.md` 同步流程/状态机/配置项/日志速查；`kelin-provision.conf` 增加 `REBOOT_AFTER` 注释。
 - **验证**：本地 fake nmcli 测试 13 项全过（正常/掉线宽限/重连成功/重连失败→射频→重载→热点/网卡消失重载/热点连续失败 3 次重载/链路探测 2 次失败/AP 连回原 WiFi 退出）；A+ 真机实测：`modprobe -r rtl8xxxu` 模拟网卡消失，守护 17 秒后检测到并重载驱动，3 秒后自动连回 `kelin-wifi`；期间还实测了热点模式下已连回 `kelin-wifi` 时的自动退出路径。
-- **环境**：A+ 的 journald 改为 `Storage=persistent`（`/etc/systemd/journald.conf` + `journald.conf.d/99-kelin-persistent.conf`），`journalctl --flush` 后日志写入 `/var/log/journal`，重启后保留。
+- **环境**：A+ 的 journald 改为 `Storage=persistent`（`/etc/systemd/journald.conf` + `journald.conf.d/99-kelin-persistent.conf`），`journalctl --flush` 后日志写入 `/var/log/journal`，重启后保留；并限制体积上限 `SystemMaxUse=200M`、`SystemKeepFree=1G`、`RuntimeMaxUse=64M`、`MaxRetentionSec=30day`（Pi 4 同步设置），超出自动轮转清理，不会占满存储卡。
 
 ## v3.1.3 (2027-01-02) · 一键升级回退备份三级兜底
 

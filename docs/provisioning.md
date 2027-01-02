@@ -262,6 +262,11 @@ sudo kelin-provision status
 # 守护日志（最近 100 行；关键日志：热点已开启 / 提交配网 / 已连上 WiFi / 等待超时 / 切回原 WiFi 失败）
 journalctl -u kelin-provision -n 100 --no-pager -o cat
 
+# 持久化日志与体积上限（v3.1.4 起两台设备已写入 /etc/systemd/journald.conf.d/99-kelin-persistent.conf）
+# Storage=persistent / SystemMaxUse=200M / SystemKeepFree=1G / RuntimeMaxUse=64M / MaxRetentionSec=30day
+journalctl --disk-usage
+journalctl --vacuum-size=200M
+
 # 当前 WiFi 连接
 nmcli -t -f DEVICE,STATE,CONNECTION device | grep wlan0
 nmcli -t -f NAME,TYPE,AUTOCONNECT,ACTIVE connection show
