@@ -1,6 +1,6 @@
 # 可邻（Kelin）开关 无线开关发射台 · WiFi 配网方案
 
-> 整理：2026-12-31 · 对应版本：**v3.0.0**（armhf / arm64；行为同 v2.8.7，技术标识已统一为 `kelin`）
+> 整理：2026-12-31 · 更新：2027-01-02（v3.1.4 断网自愈）· 对应版本：**v3.1.4**（armhf / arm64）
 > 本文是线上版本的最终方案说明（取代早期设计稿 `WiFi配网方案-树莓派热点配网设计.md`）。
 
 ## 1. 目标与结论
@@ -9,7 +9,7 @@
 
 **三条主路径**
 1. **没有已存 WiFi**（新设备 / 首次开机）：等无线网卡就绪后直接开配网热点（Pi4 约 2 秒；A+ 网卡出现慢，约 20–60 秒）。
-2. **有已存 WiFi 但连不上**（换了路由器、改了密码、不在覆盖范围）：先等 40 秒宽限期（NetworkManager 仍在连接时最多再延 30 秒，共 70 秒），仍不行就开配网热点。
+2. **有已存 WiFi 但连不上**（换了路由器、改了密码、不在覆盖范围）：先等 40 秒宽限期（NetworkManager 仍在连接时最多再延 30 秒，共 70 秒）；v3.1.4 起随后走恢复阶梯——重连 → 开关射频 → 重载无线驱动 → 仍不行才开配网热点（见 §4.1）。
 3. **热点 600 秒无人配网**：自动尝试切回原 WiFi；切回成功恢复正常，失败则重新开热点，循环往复，不会死锁。
 
 **怎么做的**：配网守护、门户页、状态机全部自研（约 1600 行），只借用现成基础设施——NetworkManager 的 AP + shared 模式、dnsmasq、systemd，以及 A+ 专用 RTL8188EU 内核 AP 补丁。没有用现成配网方案（如 `wifi-connect`、RaspAP 等）。
@@ -60,7 +60,7 @@ flowchart TD
 
 | 状态 | 含义 | 轮询频率 | 主要动作 |
 | --- | --- | --- | --- |
-| `normal` | 有网络（WiFi 或网线），或正常等待已存 WiFi | 每 15 秒（宽限期内精确到到期时刻） | 检测无网络 → 总开关检查 → 宽限 / 开热点 |
+| `normal` | 有网络（WiFi 或网线），或正常等待已存 WiFi / 断网恢复中 | 每 15 秒（宽限期内精确到到期时刻） | 检测无网络（`connected` 时再 ping 网关）→ 总开关检查 → 宽限 → 恢复阶梯（重连/射频/重载驱动/热点） |
 | `ap` | 配网热点 + 门户运行中 | 每 4 秒 | 确认热点还在（不在则 8 秒后重开）、检测有线网络、判断 600 秒超时 |
 | `connecting` | 门户已提交、后台正在连 WiFi | tick 直接返回（由工作线程负责） | 成功 → `normal`；失败 → 清理后回 `ap` 并记错误原因 |
 
@@ -71,11 +71,14 @@ flowchart TD
 ### 4.1 无网络判定
 
 - `_network_ok()`：解析 `nmcli -t -f DEVICE,TYPE,STATE device status`，只要有任一非 `loopback` / `wifi-p2p` 设备状态为 `connected`（或以 `connected ` 开头）就算有网络。
-- **只看链路是否连上，不测能否访问外网**；有网线（如 Pi4 的 `eth0`）也算有网络，不开热点；AP 模式下检测到有线网络会退出热点 / 尝试切回原 WiFi。
+- **链路活性探测（v3.1.4）**：WiFi 显示 `connected` 时，再从 `/proc/net/route` 取 `wlan0` 的默认网关并 `ping -n -c 1 -W 2 -I wlan0 <网关>`。连续 2 次失败才判为断网（结果缓存 10 秒），抓「NM 显示已连上但实际不通」的假死；无默认路由 / 没有 ping 命令时不误报。
+- **不测能否访问外网**；有网线（如 Pi4 的 `eth0`）也算有网络，不开热点；AP 模式下检测到有线网络会退出热点 / 尝试切回原 WiFi。
 - 有可自动连接的已存 WiFi（`kelin-wifi` 优先，其次其它 `autoconnect=yes` 的 WiFi）：
   - 无网络时记 `grace_until = now + BOOT_WAIT(40 秒)`；
   - 到期时若 `wlan0` 仍为 `connecting*`，每次再延 10 秒、最多 3 次（合计最多 70 秒）；
-  - 超时仍无网络 → 进入配网热点，`prev_conn` 记下原连接用于超时切回。
+  - 超时仍无网络 → v3.1.4 起进入**恢复阶梯**（每 15 秒一步，见下），全部失败才进入配网热点，`prev_conn` 记下原连接用于超时切回。
+- **恢复阶梯（v3.1.4，`_recover_step_locked`）**：① `nmcli -w 20 connection up <prev_conn>` 主动重连 → ② `nmcli radio wifi off` 再 `on` 重启射频 → ③ 重载无线驱动（`modprobe -r <驱动>` → 等 1 秒 → `modprobe <驱动>`，A+ 为 `rtl8xxxu`）后留 20 秒给 NM 自动重连 → ④ 仍没网才 `_enter_ap_locked()` 开热点。任一步网络恢复（`_network_ok()` 为真）立刻重置回 `normal`。
+- **网卡消失 / 未就绪（v3.1.4，`_heal_wlan_missing_locked`）**：`wlan0` 不在 NetworkManager 设备列表或 `unavailable` 时不再无限重计宽限（旧版会永远等下去、热点也不开）；开机 2 分钟内（`/proc/uptime`）视为驱动加载期不动它，之后每 45 秒重载一次驱动，90 秒仍没有网卡再重启 NetworkManager（冷却 120 秒）。
 - 没有任何可自动连接的已存 WiFi → 直接进入配网热点（`prev_conn` 为空，因此不会超时切回）。
 - 查询 `nmcli connection show` 失败返回 `None`（**不能**把“查不到”当成“没有已存 WiFi”），下一轮重试。
 
@@ -89,6 +92,9 @@ flowchart TD
 - **NM 连接参数**（`kelin-ap`，`autoconnect=no`）：`802-11-wireless.mode=ap`、`band=bg`、`channel=6`、`key-mgmt=wpa-psk`、`psk=AP_PASS`（默认 `kelin1234`）、`ipv4.method=shared`、`ipv4.addresses=192.168.4.1/24`、`ipv6.method=disabled`。
 - 已有 `kelin-ap` 配置时直接 `nmcli connection up`（A+ 上省 6–10 秒）；失败再删除重建、再 up。
 - 热点起来后启动门户 HTTP（`:80`）；记录 `ap_since` 作为 600 秒窗口起点；AP 状态下每 4 秒确认热点仍在。
+- **热点起不来时的自愈（v3.1.4）**：连续 3 次启动失败 → 重载无线驱动；连续 6 次 → 重启 NetworkManager（冷却 120 秒）；`REBOOT_AFTER` 秒（默认 0=关闭）仍起不来 → `systemctl reboot --no-block` 重启设备。
+- **已连回原 WiFi 自动退出热点（v3.1.4）**：AP 状态下若当前连接变成 `kelin-wifi` 且网络探测通过，直接切回 `normal` 并停门户，不再强拉热点把刚恢复的网络踢掉。
+- 配网成功新建的 `kelin-wifi` 关闭网卡省电（`802-11-wireless.powersave=2`），减少 A+ 空闲时因省电掉线。
 - 重开热点时尽量保留 `dnsmasq` 通配配置（由 NetworkManager shared 模式读取 `/etc/NetworkManager/dnsmasq-shared.d/`）。
 
 ### 4.3 强制门户
@@ -154,6 +160,7 @@ flowchart TD
 | `PORTAL_HOST` | `192.168.4.1` | 热点网关 / 配网页地址 |
 | `PORTAL_PORT` | `80` | 配网页端口 |
 | `WIFI_IFACE` | （空） | 无线网卡名；留空自动探测第一个 WiFi 网卡 |
+| `REBOOT_AFTER` | `0` | 热点连续启动失败超过多少秒后自动重启设备（0=不重启）；v3.1.4 |
 
 改了任何配置都要 `sudo systemctl restart kelin-provision` 生效。例如改热点密码：
 
@@ -174,6 +181,8 @@ sudo systemctl restart kelin-provision
 | v2.8.6 | `nmcli radio wifi off` 后（持久化、重启不恢复）既没网也没热点 | `_ensure_radio_on()`：启动时、无网络 tick、开热点前检查 `nmcli radio wifi`，`disabled` → `rfkill unblock wifi` + `nmcli radio wifi on` |
 | v2.8.7 ① | NetworkManager 卡死 / 被手动 stop（`Restart=on-failure` 不拉起） | 守护每 15 秒探测 `nmcli -t -f RUNNING general status`；连续 45 秒无响应 → `systemctl restart --no-block NetworkManager`，两次重启至少间隔 120 秒 |
 | v2.8.7 ② | NM 以退出码 0 退出时 `on-failure` 不重启 | 随包安装 drop-in `/etc/systemd/system/NetworkManager.service.d/10-kelin-restart.conf`：`Restart=always`（只影响下次退出，不打断当前网络） |
+| v3.1.4 ① | WiFi 断了之后既不连回、也搜不到配网热点（网卡/固件假死，或 NM 显示 connected 但实际不通） | 链路活性探测（ping 网关，连续 2 次失败才判死）；宽限后恢复阶梯：重连 → 开关射频 → 重载驱动 → 热点；网卡消失不再无限重计宽限（周期重载驱动 / 重启 NM）；热点连续失败 3 次重载驱动、6 次重启 NM（可选 `REBOOT_AFTER` 自动重启）；AP 下已连回 `kelin-wifi` 自动退回 normal |
+| v3.1.4 ② | A+ 空闲时偶发掉线 | 新建 `kelin-wifi` 关闭 `802-11-wireless.powersave`（=2） |
 | v2.8.7 ③ | 配网守护自己假死（活着但不干活） | `WatchdogSec=180` + `NotifyAccess=main`；主循环每 0.5 秒向 systemd 发 `WATCHDOG=1` 心跳（`_sd_notify`），假死超过 180 秒被杀掉并由 `Restart=always` 拉起；180 秒覆盖单次最长 `nmcli` 阻塞（开热点失败重建约 2 分钟） |
 
 此外服务本身自 v2.8.0 起就有：开机自启（`WantedBy=multi-user.target`）、`Restart=always` + `RestartSec=5`、主循环 `try/except` 不崩、状态持久化到 `state.json`（守护重启后能识别热点仍在运行并恢复配网状态）。
@@ -208,7 +217,7 @@ sudo systemctl restart kelin-provision
 
 ## 8. 已知边界与盲区
 
-1. **只看“链路是否连上”，不检测外网**：手机热点能关联但路由器上不了外网时，设备认为网络正常，不开配网热点。
+1. **v3.1.4 起探测到默认网关是否可达（只到路由器），不检测外网**：手机热点能关联、路由器也在，但路由器上不了外网时，设备仍认为网络正常，不开配网热点。
 2. **有线网络优先**：网线插着（如 Pi4 的 `eth0` connected）时不开热点；AP 状态下检测到有线会退出热点或切回原 WiFi。
 3. **A+ 仅 2.4GHz**（RTL8188EU）：对方路由器只开 5G 或关掉 2.4G 时，门户里扫不到 / 连不上，需要改路由器。
 4. **A+ 首次开热点约 20–60 秒**（USB 网卡出现慢、单核 nmcli 慢）；Pi4 约 2 秒。
@@ -284,3 +293,10 @@ curl -s http://127.0.0.1:8080/api/network
 | `配网热点超时（600s 无人配置），尝试切回 …` / `已切回原 WiFi 连接: …` | 超时切回成功 |
 | `检测到 WiFi 总开关被关闭，自动打开` | v2.8.6 总开关兜底生效 |
 | `NetworkManager 无响应` / `持续无响应 45 秒，尝试重启` | v2.8.7 NM 自愈 |
+| `网关 x.x.x.x 探测失败（连续 N 次）` / `网关探测恢复正常` | v3.1.4 链路活性探测 |
+| `等待超时仍未联网，尝试重新连接 …` / `重新连接成功，网络已恢复` | v3.1.4 恢复阶梯第 1 步 |
+| `重启无线射频（nmcli radio wifi off/on）` | 恢复阶梯第 2 步 |
+| `重载无线驱动 rtl8xxxu（…）` / `驱动 rtl8xxxu 已重载` | 恢复阶梯第 3 步 / 网卡消失 / 热点连续失败 |
+| `恢复阶梯（重连/射频/驱动）都失败，进入配网热点` | 恢复阶梯结束，开热点 |
+| `无线网卡 wlan0 未就绪（或已消失），开始计时` | v3.1.4 网卡消失兜底 |
+| `已连回 kelin-wifi，退出配网热点模式` | v3.1.4 AP 状态自动退出 |

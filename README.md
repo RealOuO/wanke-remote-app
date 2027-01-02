@@ -18,8 +18,8 @@
 ```bash
 dpkg --print-architecture   # armhf = 32 位系统，arm64 = 64 位系统
 # 到 Releases 下载对应架构的 .deb 后：
-sudo apt update && sudo apt install ./kelin-remote_3.1.3-1_armhf.deb   # 32 位
-sudo apt update && sudo apt install ./kelin-remote_3.1.3-1_arm64.deb   # 64 位
+sudo apt update && sudo apt install ./kelin-remote_3.1.4-1_armhf.deb   # 32 位
+sudo apt update && sudo apt install ./kelin-remote_3.1.4-1_arm64.deb   # 64 位
 ```
 
 装完在手机 / 电脑打开 `http://kelin.local:8080/` →「添加开关」按实体拨码配置 → 试发并保存。完整步骤见 [使用说明](docs/guide.md)，每个页面的按钮与提示见 [页面功能介绍](docs/pages.md)。
@@ -198,8 +198,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./kelin-remote_3.1.3-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./kelin-remote_3.1.3-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.1.4-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.1.4-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。

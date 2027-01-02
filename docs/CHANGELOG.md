@@ -1,5 +1,17 @@
 # 更新日志
 
+## v3.1.4 (2027-01-02) · 断网自愈：链路探测 + 恢复阶梯 + 驱动重载
+
+- **链路活性探测**：`_network_ok()` 在 WiFi `connected` 时调用 `_wifi_link_alive()`，从 `/proc/net/route` 取默认网关并 `ping -n -c 1 -W 2 -I wlan0 <gw>`；连续 2 次失败才判断网（缓存 10 秒），无路由/无 ping 不误报。
+- **断网恢复阶梯（`_recover_step_locked`）**：宽限期（可被 `connecting` 最多延 6 次）过后每拍一步：① `nmcli -w 20 connection up <prev_conn>` → ② `nmcli radio wifi off/on` → ③ `_reload_wifi_driver()`（`modprobe -r <驱动>`、`modprobe <驱动>`，`modprobe -r` 因模块未加载返回非零时按 `/proc/modules` 判断）后等 20 秒 → ④ 仍无网才 `_enter_ap_locked()` 开热点。
+- **网卡消失兜底（`_heal_wlan_missing_locked`）**：修复旧版 `_wifi_ready()` 为假时无限重计 `grace_until` 的干等；开机 2 分钟内不动驱动（`/proc/uptime`），之后每 45 秒重载驱动、90 秒仍无网卡重启 NM（冷却 120 秒）。
+- **热点失败自愈（`_heal_ap_fail_locked`）**：连续 3 次启动失败重载驱动、6 次重启 NM；新增 `REBOOT_AFTER` 配置（默认 0=关）到期 `systemctl reboot`。
+- **AP 状态自动退出**：若当前连接已是 `kelin-wifi` 且 `_network_ok()` 通过，直接 `_set_normal_locked()` 停门户，不再重开热点把已恢复网络踢掉。
+- **省电**：`_connect_worker_inner` 新建 `kelin-wifi` 时加 `802-11-wireless.powersave=2`（两台设备现有连接也已 `nmcli connection modify` 生效）。
+- **文档**：`public/docs/provisioning.md` 同步流程/状态机/配置项/日志速查；`kelin-provision.conf` 增加 `REBOOT_AFTER` 注释。
+- **验证**：本地 fake nmcli 测试 13 项全过（正常/掉线宽限/重连成功/重连失败→射频→重载→热点/网卡消失重载/热点连续失败 3 次重载/链路探测 2 次失败/AP 连回原 WiFi 退出）；A+ 真机实测：`modprobe -r rtl8xxxu` 模拟网卡消失，守护 17 秒后检测到并重载驱动，3 秒后自动连回 `kelin-wifi`；期间还实测了热点模式下已连回 `kelin-wifi` 时的自动退出路径。
+- **环境**：A+ 的 journald 改为 `Storage=persistent`（`/etc/systemd/journald.conf` + `journald.conf.d/99-kelin-persistent.conf`），`journalctl --flush` 后日志写入 `/var/log/journal`，重启后保留。
+
 ## v3.1.3 (2027-01-02) · 一键升级回退备份三级兜底
 
 - **修复旧版本无法一键升级**：`_update_run()` 原先要求必须从公开仓库下载到当前版本 deb 才继续，旧 Release 附件被撤下后会报「公开仓库找不到当前版本 vX 的 <arch> 安装包，无法备份，已中止升级」。现改为：远端当前版本包 → 本机现成的同版本 deb（升级缓存目录 / `/tmp` / apt 缓存，新增 `_find_local_deb()` 用 `dpkg-deb -f` 校验包名、版本与架构）→ 都没有时带「无回退备份」标记继续升级（运行日志与安装阶段提示写明原因）；远端下载或校验失败同样走本地兜底。
