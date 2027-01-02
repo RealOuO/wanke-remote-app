@@ -18,8 +18,8 @@
 ```bash
 dpkg --print-architecture   # armhf = 32 位系统，arm64 = 64 位系统
 # 到 Releases 下载对应架构的 .deb 后：
-sudo apt update && sudo apt install ./kelin-remote_3.1.2-1_armhf.deb   # 32 位
-sudo apt update && sudo apt install ./kelin-remote_3.1.2-1_arm64.deb   # 64 位
+sudo apt update && sudo apt install ./kelin-remote_3.1.3-1_armhf.deb   # 32 位
+sudo apt update && sudo apt install ./kelin-remote_3.1.3-1_arm64.deb   # 64 位
 ```
 
 装完在手机 / 电脑打开 `http://kelin.local:8080/` →「添加开关」按实体拨码配置 → 试发并保存。完整步骤见 [使用说明](docs/guide.md)，每个页面的按钮与提示见 [页面功能介绍](docs/pages.md)。
@@ -39,7 +39,7 @@ sudo apt update && sudo apt install ./kelin-remote_3.1.2-1_arm64.deb   # 64 位
 - **可添加到主屏幕**：支持 PWA，手机浏览器中选「添加到主屏幕」后以独立窗口运行（iPhone Safari 可直接独立窗口打开；安卓浏览器在局域网 `http://` 下可能只生成桌面快捷方式）；页面保持网络优先，升级后刷新即最新界面。
 - **性能监控**：新增「性能监控」页，实时查看设备型号与架构、CPU 使用率、SoC 温度、内存构成、CPU 频率与调速器、降频/欠压标记、存储、网络信号和最近 10 次发射耗时；适合对比树莓派 4 与 1 A+ 的运行差异。
 - **运行日志**：设置页新增默认折叠的「运行日志」，记录每次发射 / 拒绝 / 配置变更与当时的温度、内存、频率、欠压与 WiFi 信号；展开才刷新，最多保留 200 条（仅内存，重启清零），可筛选、复制与清空。
-- **检查更新与一键升级**：设置页「关于」卡可检查 GitHub 最新 Release；有新版时点「升级」自动下载对应架构安装包、SHA256 校验、备份旧版并安装；安装失败或新版本服务未正常启动会自动回退到上一版本，失败后可直接再点「升级」重试，无需在树莓派上执行命令。
+- **检查更新与一键升级**：设置页「关于」卡可检查 GitHub 最新 Release；有新版时点「升级」自动下载对应架构安装包、SHA256 校验、备份旧版并安装（当前版本安装包已从公开仓库撤下时，会改用本机现成的同版本安装包备份；仍没有则继续升级并在日志中注明无回退备份）；安装失败或新版本服务未正常启动会自动回退到上一版本，失败后可直接再点「升级」重试，无需在树莓派上执行命令。
 - **WiFi 热点配网**：没有网络可用时自动开启配网热点 `Kelin-XXXX`（默认密码 `kelin1234`），手机连上后自动弹出配网页（或打开 `http://192.168.4.1`），选家里 2.4GHz WiFi 输入密码即可联网；也可在设置页「网络」点「切换 WiFi」主动进入（10 分钟无人配置自动切回原 WiFi），失败自动回到热点并提示原因。
 - **按拨码配置**：对照实体开关在网页上拨码并保存，之后一键发射。
 - **无需额外工具**：安装包内置运行所需的发射组件与数据，日常使用不依赖 RTL-SDR 或外部录制文件。
@@ -198,8 +198,8 @@ dpkg --print-architecture
 
 ```bash
 sudo apt update
-sudo apt install ./kelin-remote_3.1.2-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./kelin-remote_3.1.2-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.1.3-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.1.3-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 > 两种架构功能完全一致，只需安装与系统匹配的那一个；64 位系统请勿安装 `armhf` 包（`apt` 无法为 64 位系统补齐 32 位依赖）。

@@ -57,13 +57,13 @@ dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位�
 
 ```bash
 # 32 位系统（armhf）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.1.2/kelin-remote_3.1.2-1_armhf.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.1.3/kelin-remote_3.1.3-1_armhf.deb
 
 # 64 位系统（arm64）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.1.2/kelin-remote_3.1.2-1_arm64.deb
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.1.3/kelin-remote_3.1.3-1_arm64.deb
 
 # 校验（只下载了一个包时加 --ignore-missing，跳过另一个包的缺失提示）
-wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.1.2/SHA256SUMS
+wget https://github.com/RealOuO/wanke-remote-app/releases/download/v3.1.3/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -73,8 +73,8 @@ sha256sum -c --ignore-missing SHA256SUMS
 
 ```bash
 sudo apt update
-sudo apt install ./kelin-remote_3.1.2-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./kelin-remote_3.1.2-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.1.3-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.1.3-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装过程会自动补齐依赖，并：
@@ -144,7 +144,7 @@ http://kelin.local:8080/
 - **配置备份**：导出开关库为 JSON / 导入 JSON（相同配置覆盖，适合换机迁移；导出文件不含内部编码）；
 - **最近发射**：本浏览器最近 12 次发射记录（仅保存在当前浏览器本地，可在设置页清空）；
 - **运行日志**：默认折叠，记录每次发射（含拒绝 / 失败）与配置变更及当时的温度、内存可用、频率、欠压与 WiFi 信号；展开后每 2 秒刷新，可筛选、复制最近 50 条或清空。日志仅保存在内存（最多 200 条，重启清零），不包含访问令牌、拨码与码字。
-- **检查更新 / 一键升级**：点「检查更新」查询 GitHub 最新 Release；有新版时显示更新说明和「升级到 vX.Y.Z」，点一下即可下载、校验并安装（服务短暂重启约 10–20 秒，页面自动刷新），无需在树莓派上执行命令；安装前会预检磁盘空间并确认回退包可用（不可用则中止，不进入安装），安装后会确认新版本服务正常响应，否则自动回退到上一版本；失败或回退后可直接再点「升级到 vX.Y.Z」重试。
+- **检查更新 / 一键升级**：点「检查更新」查询 GitHub 最新 Release；有新版时显示更新说明和「升级到 vX.Y.Z」，点一下即可下载、校验并安装（服务短暂重启约 10–20 秒，页面自动刷新），无需在树莓派上执行命令；安装前会预检磁盘空间并准备回退包（优先从公开仓库下载当前版本安装包；旧版本附件已撤下时改用本机现成的同版本安装包；都找不到时仍会继续升级，但运行日志会注明「无回退备份」），安装后会确认新版本服务正常响应，否则自动回退到上一版本；失败或回退后可直接再点「升级到 vX.Y.Z」重试。
 
 ### 3.4 添加到主屏幕（PWA）
 
@@ -360,8 +360,8 @@ v3.0.0 把技术标识也统一改成了 `kelin`：包名 `kelin-remote`，服�
 dpkg --print-architecture   # 输出 armhf（32 位系统）或 arm64（64 位系统）
 
 sudo apt update
-sudo apt install ./kelin-remote_3.1.2-1_armhf.deb   # 32 位系统（armhf）
-sudo apt install ./kelin-remote_3.1.2-1_arm64.deb   # 64 位系统（arm64）
+sudo apt install ./kelin-remote_3.1.3-1_armhf.deb   # 32 位系统（armhf）
+sudo apt install ./kelin-remote_3.1.3-1_arm64.deb   # 64 位系统（arm64）
 ```
 
 安装脚本会自动迁移：开关库与升级备份（`/var/lib/wanke-remote` → `/var/lib/kelin-remote`）、快捷触发令牌、配置文件中你改过的设置、已存 WiFi 连接名（`wanke-wifi` → `kelin-wifi`）、avahi 原配置备份；并清理旧服务、旧文件和旧用户 `wanke`。装完后用 `http://kelin.local:8080/` 访问（个别网络不支持 `.local` 时用 `http://<树莓派IP>:8080/`），之后的版本可继续网页一键升级。
